@@ -1,53 +1,33 @@
-# Christmas Kingdom · Symphony of Lights
+# Christmas Kingdom · Preview collection
 
-Take a sleigh ride through a snow globe, step off to explore the village and open a Christmas letter. The adventure includes 24 stops, two studio tracks and three music-box carols.
+[Download all nine public previews and the gallery](https://github.com/mrzervo/christmas-kingdom-offline/archive/refs/heads/previews.zip) · [Get the playable game](https://github.com/mrzervo/christmas-kingdom-offline/tree/main) · [Build from source](https://github.com/mrzervo/christmas-kingdom-offline/tree/main/game)
 
-**Choose the green Code button, then Download ZIP.** Extract the whole folder and open `Christmas_Kingdom_Offline.html`. No installation or internet connection is needed to play.
+This branch contains the preview collection for version 1.0.0. The game and its editable source live on the main branch. The guided videos use on-screen instructions and the project’s original music. The creator and recipient guides show a fictional online invitation. Online services are separate from the downloadable game.
 
-**[Build the game](game/README.md)** · [Agent instructions](AGENTS.md) · [Release notes](CHANGELOG.md) · [Security](SECURITY.md)
-
-## Start playing
-
-1. Use **Code → Download ZIP** on this page. On mobile, try the desktop version of GitHub if the Code menu is hidden.
-2. Extract the entire ZIP. Keep the three `village-*.js` artwork files next to the HTML. Open **Christmas_Kingdom_Offline.html** in a browser with JavaScript enabled. You can disconnect before opening it for the first time.
-3. Select **Tour with Santa** for the automatic journey. Choose **Take over** whenever you want to play, then **Resume tour** to rejoin Santa. A tap brings hidden controls back.
-
-**View greeting** opens the letter right away. **Map** lets you choose a destination. In Settings, change the language, music, volume and motion preferences.
-
-| Action | Touch | Keyboard and mouse |
+| Film | Duration | What you’ll see |
 | --- | --- | --- |
-| Move | Use the thumbstick | WASD or arrow keys |
-| Look around | Drag | Drag the mouse |
-| Interact | Tap an object | Aim and press E |
-| Change camera | Tap View | V |
-| Zoom | Pinch | + or − |
+| [Trailer](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/01-Trailer.mp4) | 1m 08s | The village, train, arcade and sleigh |
+| [Tour playlist](https://github.com/mrzervo/christmas-kingdom-offline/blob/previews/Full-tour.m3u) | 6m 32s | The full 391-second journey with a one-second finish |
+| [How to play](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/03-Play.mp4) | 4m | Touch controls, keyboard, map and takeover |
+| [Card creator](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/04-Creator.mp4) | 3m 15s | A fictional example from the online studio |
+| [Opening an invitation](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/05-Recipient.mp4) | 2m | Open a sample letter and choose a keepsake |
+| [Offline setup](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/06-Offline.mp4) | 1m 36s | Extract the files and start without Wi-Fi |
+| [Portrait preview](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/07-Mobile.mp4) | 2m 33s | Selected scenes in a phone layout |
+| [Music sampler](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/08-Music.mp4) | 2m 24s | Instrumental excerpts from eight original studio tracks |
+| [Developer setup](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/09-Build.mp4) | 3m | Install dependencies and build the standalone player |
 
-The HTML opens directly. Optional desktop launchers are `Play-Christmas-Kingdom.bat` on Windows, `Start.command` on macOS and `sh start.sh` on Linux. If your device blocks a launcher, open the HTML directly without changing any security settings.
+## Watch the full journey
 
-## Run from source
+After downloading the collection, extract the folder and open `Full-tour.m3u` in a local playlist player. Alternatively, open the five MP4 parts in order. All five parts come from one continuous recording of the illustrated renderer.
 
-The [game folder](game/) contains the editable React, TypeScript and Three.js adventure. Keep the whole repository together. The source build reads its artwork and songs from the shipped game. Developers need Node.js 24 and npm. Players can skip this section.
+1. [Village gate to Toyworks](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/02-Tour-1.mp4) · 0m 00s
+2. [Snowbell station to Snowflake run](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/02-Tour-2.mp4) · 1m 20s
+3. [Crystal caverns to Crystal Lake](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/02-Tour-3.mp4) · 2m 34s
+4. [Gingerbread Lane to Bell bridge](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/02-Tour-4.mp4) · 3m 49s
+5. [Reindeer stables to the Grand Tree](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/02-Tour-5.mp4) · 5m 14s
 
-```sh
-cd game
-npm ci
-npm run dev
-```
+## Explore the screenshots
 
-Follow the printed local address. To check the game and produce a standalone HTML, stop the server with Ctrl+C and run `npm run verify`. No sign-in, key or hosted database is needed. The public code covers the adventure and the generic letter. The separate hosted creator, private invitations and management tools are excluded.
+[Gallery.zip](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/Gallery.zip) contains 40 screenshots. The first 24 correspond to destinations in tour order. The remaining 16 show the game interface, phone layouts and a sample card.
 
-[Development guide](game/README.md) · [Use and copying](LICENSE.md) · [Contributing](CONTRIBUTING.md)
-
-## Device tips
-
-A current desktop browser is the easiest way to open the file. On phones and tablets, extract it first and choose a full browser if your device offers that option. File previews and some mobile browsers block local scripts. Try a desktop browser if you see a blank page or raw text. The illustrated village works when WebGL 2 is unavailable.
-
-If sound is muted, tap the sound control after starting. To start fresh, try a new browser profile. Language, outfit and game progress can persist locally if your browser allows it. Moving the file, private browsing or clearing local data can reset progress.
-
-## What travels with the game
-
-The HTML contains the game and its music. Three local files hold the artwork. It runs without an account, installer, server or external downloads. It includes a general holiday greeting. Online card creation, private letters, shared links and administrator tools are separate.
-
-## Verify the files
-
-The folder includes a quick start, third-party notices and [SHA256SUMS](./SHA256SUMS) for the game and its supporting files. After extracting, run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. On Windows, use `Get-FileHash .\Christmas_Kingdom_Offline.html -Algorithm SHA256` in PowerShell and compare the result with the HTML entry. Repeat for each artwork file if needed.
+See [SHA256SUMS](SHA256SUMS) for the file checksums and [LICENSE.md](LICENSE.md) for personal use. Do not submit private links or screenshots of personal letters.

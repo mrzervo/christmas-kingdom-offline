@@ -1,13 +1,3 @@
-* -text
-*.html binary linguist-generated
-*.js binary linguist-generated
-THIRD_PARTY_NOTICES.txt -whitespace
-game/index.html text eol=lf -linguist-generated diff
-game/src/*.js text eol=lf -linguist-generated diff
-*.sh text eol=lf
-*.command text eol=lf
-*.bat text eol=crlf
-*.pdf binary
-*.jpg binary
+* text=auto eol=lf
 *.mp4 binary
-*.gif binary
+*.zip binary
