@@ -2,7 +2,11 @@
 
 Take a sleigh ride through a snow globe, step off to explore the village and open a Christmas letter. The adventure includes 24 stops, two studio tracks and three music-box carols.
 
-**Choose the green Code button, then Download ZIP.** Extract the whole folder and open `Christmas_Kingdom_Offline.html`. No installation or internet connection is needed to play.
+[![The snow globe and the Christmas Kingdom village. Open the trailer.](docs/Christmas-Kingdom.jpg)](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/01-Trailer.mp4)
+
+**[Download the game ZIP](https://github.com/mrzervo/christmas-kingdom-offline/archive/refs/heads/main.zip)** · [Watch the trailer](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/01-Trailer.mp4) · [See all nine videos](docs/Previews.md) · [Player handbook](docs/Christmas-Kingdom-Guide.pdf)
+
+**To play offline, download the game ZIP above or use Code → Download ZIP.** Extract the whole folder and open `Christmas_Kingdom_Offline.html`. No installation or internet connection is needed to play.
 
 **[Build the game](game/README.md)** · [Agent instructions](AGENTS.md) · [Release notes](CHANGELOG.md) · [Security](SECURITY.md)
 
@@ -23,6 +27,12 @@ Take a sleigh ride through a snow globe, step off to explore the village and ope
 | Zoom | Pinch | + or − |
 
 The HTML opens directly. Optional desktop launchers are `Play-Christmas-Kingdom.bat` on Windows, `Start.command` on macOS and `sh start.sh` on Linux. If your device blocks a launcher, open the HTML directly without changing any security settings.
+
+## See the kingdom
+
+The automatic journey takes 6 minutes and 31 seconds. The [preview collection](https://github.com/mrzervo/christmas-kingdom-offline/tree/previews) includes the journey in five consecutive parts, a portrait edit, a gameplay walkthrough, setup guides and a music sampler. The online card demonstrations use a fictional letter. You can also [download the 40 screenshots](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/Gallery.zip).
+
+The videos live on a separate branch so the game ZIP stays small. [Download all previews](https://github.com/mrzervo/christmas-kingdom-offline/archive/refs/heads/previews.zip) to watch offline.
 
 ## Run from source
 
