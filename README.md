@@ -4,6 +4,8 @@ Take a sleigh ride through a snow globe, step off to explore the village and ope
 
 **Choose the green Code button, then Download ZIP.** Extract the whole folder and open `Christmas_Kingdom_Offline.html`. No installation or internet connection is needed to play.
 
+**[Build the game](game/README.md)** · [Agent instructions](AGENTS.md) · [Release notes](CHANGELOG.md) · [Security](SECURITY.md)
+
 ## Start playing
 
 1. Use **Code → Download ZIP** on this page. On mobile, try the desktop version of GitHub if the Code menu is hidden.
@@ -19,6 +21,22 @@ Take a sleigh ride through a snow globe, step off to explore the village and ope
 | Interact | Tap an object | Aim and press E |
 | Change camera | Tap View | V |
 | Zoom | Pinch | + or − |
+
+The HTML opens directly. Optional desktop launchers are `Play-Christmas-Kingdom.bat` on Windows, `Start.command` on macOS and `sh start.sh` on Linux. If your device blocks a launcher, open the HTML directly without changing any security settings.
+
+## Run from source
+
+The [game folder](game/) contains the editable React, TypeScript and Three.js adventure. Keep the whole repository together. The source build reads its artwork and songs from the shipped game. Developers need Node.js 24 and npm. Players can skip this section.
+
+```sh
+cd game
+npm ci
+npm run dev
+```
+
+Follow the printed local address. To check the game and produce a standalone HTML, stop the server with Ctrl+C and run `npm run verify`. No sign-in, key or hosted database is needed. The public code covers the adventure and the generic letter. The separate hosted creator, private invitations and management tools are excluded.
+
+[Development guide](game/README.md) · [Use and copying](LICENSE.md) · [Contributing](CONTRIBUTING.md)
 
 ## Device tips
 

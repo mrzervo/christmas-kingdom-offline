@@ -1,0 +1,286 @@
+.santaWords,
+.santaControls,
+.rejoin {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 4;
+}
+.santaWords {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  top: calc(var(--top) + 56px);
+  border-radius: 22px;
+  width: max-content;
+  max-width: min(425px, calc(100% - 28px));
+  padding: 9px 19px 9px 10px;
+  box-shadow:
+    inset 0 0 16px #edc5810a,
+    0 9px 35px #0013265e;
+  background: linear-gradient(132deg, #0c2f38ee, #07192de8);
+  border: 1px solid #fbd08e8a;
+  color: #fff8e6;
+  font: 500 1rem / 1.36 var(--display);
+  text-wrap: pretty;
+  backdrop-filter: blur(16px);
+  animation: whisper 0.19s ease-out both;
+}
+.santaWords[data-speaker='Pip'] {
+  background: linear-gradient(125deg, #064437f5, #052732f2);
+}
+.santaWords[data-speaker='Pip'] .santaFace {
+  background: linear-gradient(#228673, #073f35);
+}
+.tale,
+.phrase {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.speakerName {
+  font: 700 0.875rem/1.32 var(--display);
+  color: #ffda92;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.12rem;
+}
+.speakerName::after {
+  content: '';
+  flex: 1;
+  max-width: 68px;
+  height: 1px;
+  background: linear-gradient(90deg, #f6d08780, transparent);
+}
+/* Keep the whole line laid out while the next words are still invisible. */
+.phrase span {
+  opacity: 0;
+}
+.phrase .revealed {
+  opacity: 1;
+  animation: inkLight 0.195s ease-out;
+}
+@keyframes inkLight {
+  from {
+    opacity: 0.1;
+    color: #ffda92;
+    text-shadow: 0 0 5px #ffc76caa;
+  }
+  to {
+    opacity: 1;
+    color: inherit;
+    text-shadow: 0 0 0 transparent;
+  }
+}
+@keyframes whisper {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.santaFace,
+.rejoin img {
+  border-radius: 50%;
+  background: linear-gradient(#ad3444, #601827);
+  border: 1px solid #ffd68a;
+}
+.santaFace {
+  flex-shrink: 0;
+  display: block;
+  overflow: hidden;
+  width: 44px;
+  height: 44px;
+}
+.santaFace img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.santaControls {
+  bottom: max(calc(var(--bottom) + 6px), 4.3%);
+  width: min(299px, calc(100% - 32px));
+  isolation: isolate;
+  display: grid;
+  gap: 10px;
+}
+.santaControls:before {
+  content: '';
+  position: absolute;
+  bottom: calc(-1 * max(var(--bottom) + 6px, 4.3vh));
+  left: 50%;
+  translate: -50% 0;
+  z-index: -1;
+  width: 100vw;
+  height: calc(100% + max(var(--bottom), 4.3vh) + 48px);
+  background: linear-gradient(0deg, #020e20cd, #03142896 68%, transparent);
+  mask-image: linear-gradient(
+    90deg,
+    transparent calc(50% - 460px),
+    #000 calc(50% - 155px),
+    #000 calc(50% + 155px),
+    transparent calc(50% + 460px)
+  );
+}
+.santaTrack,
+.santaButtons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.santaTrack {
+  padding: 0 6px;
+}
+.santaTitle {
+  font: 600 1.29rem/1.1 var(--serif);
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 1px 4px #001427,
+    0 1px 10px #001427;
+  white-space: nowrap;
+}
+.chapterLights {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chapterLights i {
+  width: 5px;
+  height: 5px;
+  display: block;
+  border-radius: 50%;
+  background: #e8f0eb61;
+  box-shadow: 0 0 2px #05122158;
+}
+.chapterLights .here {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #ffedbd;
+  background: #ffcc76;
+  box-shadow: 0 0 8px #ffc77d;
+}
+.chapterLights .seen {
+  background: #ffe1a0;
+}
+.santaButtons .primary {
+  flex: 1;
+  min-height: 47px;
+  padding-inline: 7px;
+  font-size: 0.92rem;
+}
+.santaButtons .primary svg {
+  width: 19px;
+  height: 19px;
+}
+.santaButtons .circle {
+  width: 47px;
+  height: 47px;
+}
+.rejoin {
+  top: calc(var(--top) + 55px);
+  padding: 3px 13px 3px 5px;
+  font-size: 0.816rem;
+  min-height: 44px;
+  border-color: #fed293a1;
+}
+.rejoin img {
+  width: 33px;
+  height: 33px;
+}
+.rejoin svg {
+  width: 14px;
+}
+.rejoin + .rideNote {
+  top: calc(var(--top) + 108px);
+}
+.reduced .santaWords,
+.reduced .phrase .revealed {
+  animation: none;
+}
+@media (max-width: 358px) {
+  .santaWords {
+    gap: 9px;
+    font-size: 0.924rem;
+    padding: 8px 12px 8px 8px;
+  }
+  .santaFace {
+    width: 37px;
+    height: 37px;
+  }
+  .santaTitle {
+    font-size: 1.17rem;
+  }
+  .chapterLights {
+    gap: 5px;
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  .santaWords {
+    top: var(--top);
+    /* Keep the speech panel between the two top controls, including the safe areas. */
+    max-width: min(425px, calc(100% - 414px - var(--pad) * 2));
+    font-size: 0.91rem;
+    padding: 6px 12px 6px 7px;
+    gap: 8px;
+  }
+  .santaFace {
+    width: 34px;
+    height: 34px;
+  }
+  .speakerName {
+    display: inline;
+    margin-right: 0.45rem;
+  }
+  .speakerName::after {
+    display: none;
+  }
+  .phrase {
+    display: inline;
+  }
+  .santaControls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 0;
+    bottom: var(--bottom);
+  }
+  .santaTrack {
+    display: grid;
+    gap: 4px;
+    padding-right: 16px;
+  }
+  .santaButtons .primary,
+  .santaButtons .circle {
+    min-height: 44px;
+    height: 44px;
+  }
+  .santaButtons .primary {
+    padding-inline: 17px;
+    font-size: 0.84rem;
+  }
+  .santaTitle {
+    font-size: 1.13rem;
+  }
+  .rejoin {
+    top: var(--top);
+  }
+  .rejoin + .rideNote {
+    top: calc(var(--top) + 50px);
+  }
+}
+@media (orientation: landscape) and (max-width: 724px) {
+  .santaWords {
+    top: calc(var(--top) + 51px);
+    max-width: 85%;
+    font-size: 0.905rem;
+  }
+  .santaTrack {
+    display: none;
+  }
+}

@@ -1,0 +1,955 @@
+.touchGlobe,
+.touchGlobe:hover,
+.touchGlobe:active {
+  cursor: grab;
+  touch-action: none;
+  transform: none;
+  filter: none;
+  overflow: hidden;
+}
+.touchGlobe:active {
+  cursor: grabbing;
+}
+.tapGlass {
+  pointer-events: none;
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  translate: -50% -50%;
+  border: 1px solid #fff3c5;
+  border-radius: 100%;
+  box-shadow:
+    0 0 7px #fff5c3,
+    inset 0 0 5px #fff4b9;
+  animation: touchChime 0.86s ease-out both;
+}
+@keyframes touchChime {
+  100% {
+    opacity: 0;
+    scale: 6;
+  }
+}
+.glassShelf {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(max(var(--bottom), 3.4%) + 119px);
+  text-align: center;
+  pointer-events: none;
+}
+.glassTip {
+  display: block;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 6px black,
+    0 0 12px #07091c,
+    0 1px 3px #050813;
+  margin-bottom: 8px;
+  color: #ffebc2;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+.finderTools,
+.outfitter,
+.souvenirPhoto {
+  background: linear-gradient(161deg, #1c3349ed, #061a2bea 66%, #0d2035f2);
+  box-shadow:
+    0 6px 23px #020a1c52,
+    inset 0 1px 0 #fff3ca18;
+  border: 1px solid #f9db9b66;
+  backdrop-filter: blur(14px);
+}
+.snowTools {
+  display: inline-flex;
+  border-radius: 2rem;
+  padding: 5px;
+  align-items: center;
+  gap: 3px;
+}
+.snowTools button,
+.finderTools button,
+.rail button,
+.swatches button {
+  font-size: 0.792rem;
+  min-width: 42px;
+  gap: 6px;
+  padding: 0 9px;
+}
+.finderTools button:hover,
+.rail button:hover,
+.swatches button:hover {
+  background: #fef4c315;
+}
+.snowTools button svg,
+.finderTools svg,
+.swatches svg {
+  color: #ffd892;
+  width: 18px;
+  height: 18px;
+}
+.lensControls {
+  position: absolute;
+  top: calc(var(--top) + 56px);
+  right: var(--pad);
+  z-index: 7;
+  display: flex;
+  align-items: end;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.lensToggle {
+  padding-inline: 14px;
+}
+.finderTools {
+  border-radius: 20px;
+  padding: 6px;
+  width: min(270px, 85vw);
+  pointer-events: auto;
+}
+.modeGrid,
+.frameTools,
+.photoTools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.frameTools {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 4px 3px;
+  padding: 2px 0;
+  border-block: 1px solid #ffe4ab27;
+}
+.photoTools {
+  display: flex;
+  justify-content: center;
+}
+.photoTools button {
+  flex: 1;
+}
+.photoTools button:last-child,
+.finderTools button[aria-pressed='true'],
+.rail button[aria-pressed='true'],
+.swatches button[aria-pressed='true'] {
+  background: linear-gradient(#ffedbb, #eeb764);
+  color: #30220e;
+}
+.finderTools button[aria-pressed='true'] svg,
+.photoTools button:last-child svg,
+.swatches button[aria-pressed='true'] svg {
+  color: #4c3018;
+}
+.velvetCurtain {
+  background: #03111fb5;
+  backdrop-filter: blur(7px);
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  padding: var(--top) 10px var(--bottom);
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.outfitter,
+.souvenirPhoto {
+  display: grid;
+  gap: 12px;
+  position: relative;
+  border-radius: 26px;
+  padding: 18px;
+  width: min(435px, 100%);
+  max-height: calc(100dvh - var(--top) - var(--bottom));
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.outfitter header,
+.souvenirPhoto div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.outfitter header small {
+  font: 700 0.64rem/1.4 var(--display);
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+.outfitter h2 {
+  font: 600 2rem/1.1 var(--serif);
+  margin-top: 2px;
+}
+.lookBook {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: stretch;
+  gap: 11px;
+}
+.mirror {
+  display: grid;
+  place-items: center;
+  border-radius: 95px 95px 22px 22px;
+  border: 1px solid #ffdb9051;
+  box-shadow: inset 0 -8px 24px #0003;
+  background: radial-gradient(
+    ellipse at 50% 90%,
+    #a0c7d8 0%,
+    #c5dced 17%,
+    #438394 18%,
+    #143348 66%,
+    #132139 95%
+  );
+}
+.mirror canvas {
+  width: 100%;
+  display: block;
+}
+.rail {
+  display: grid;
+  gap: 2px;
+}
+.rail button {
+  justify-content: space-between;
+  min-height: 41px;
+  border-radius: 13px;
+  text-align: left;
+  font-size: 0.78rem;
+}
+.rail small {
+  font-size: 0.63rem;
+  opacity: 0.84;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.15;
+}
+.swatches {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.swatches button {
+  border: 1px solid #ffedbb40;
+  font-size: 0.75rem;
+  min-height: 40px;
+}
+.swatches i {
+  display: block;
+  border-radius: 50%;
+  width: 19px;
+  height: 19px;
+  border: 1px solid #ffe8acb0;
+  box-shadow: inset 1px 1px 3px #fff5;
+}
+.swatches svg {
+  width: 14px;
+  height: 14px;
+}
+.outfitter p,
+.souvenirPhoto p,
+.finderTools p {
+  font-size: 0.78rem;
+  color: #fdda96;
+  text-align: center;
+  min-height: 1.2em;
+}
+.souvenirPhoto {
+  width: fit-content;
+  padding: 12px;
+}
+.souvenirPhoto img {
+  max-width: min(88vw, 880px);
+  max-height: 72dvh;
+  object-fit: contain;
+  border-radius: 16px;
+  margin: auto;
+  user-select: auto;
+  touch-action: pinch-zoom;
+}
+.souvenirPhoto div {
+  justify-content: center;
+}
+.souvenirPhoto a {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 40px;
+}
+.souvenirPhoto a svg {
+  width: 18px;
+}
+@media (max-height: 730px) {
+  .glassShelf {
+    bottom: calc(var(--bottom) + 105px);
+  }
+  .glassTip {
+    display: none;
+  }
+  .outfitter {
+    padding: 13px;
+    gap: 8px;
+  }
+  .rail button {
+    min-height: 34px;
+  }
+  .mirror canvas {
+    max-height: 196px;
+    object-fit: contain;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  .glassShelf {
+    left: calc(50% + min(32vh, 26vw));
+    bottom: 50%;
+    translate: 0 50%;
+  }
+  .snowTools {
+    display: grid;
+    border-radius: 24px;
+    padding: 5px;
+  }
+  .snowTools button:last-child {
+    margin: 0;
+    padding-right: 9px;
+  }
+  .glassTip {
+    display: none;
+  }
+}
+@media (max-height: 475px) and (orientation: landscape) {
+  .glassShelf {
+    left: unset;
+    right: var(--pad);
+    bottom: calc(47% - 6px);
+  }
+  .snowTools button {
+    min-height: 38px;
+  }
+  .outfitter {
+    width: min(640px, 98vw);
+    grid-template-columns: 1fr 1fr;
+  }
+  .outfitter header {
+    grid-column: span 2;
+  }
+  .lookBook {
+    grid-row: span 3;
+  }
+  .lensControls {
+    right: 12px;
+    top: calc(var(--top) + 48px);
+  }
+  .finderTools button {
+    min-height: 35px;
+  }
+}
+@media (max-width: 355px) {
+  .outfitter {
+    padding: 10px;
+  }
+  .lookBook {
+    grid-template-columns: 1.14fr 1fr;
+  }
+  .rail button {
+    padding-inline: 6px;
+  }
+  .swatches button {
+    padding: 0 6px;
+    font-size: 0.702rem;
+  }
+  .snowTools button {
+    padding-inline: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tapGlass {
+    animation-duration: 0.26s;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .home .invitation {
+    bottom: var(--bottom);
+    height: 110px;
+  }
+  .home .glassShelf {
+    bottom: calc(var(--bottom) + 123px);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .home .glassShelf {
+    left: var(--pad);
+    right: auto;
+    bottom: 43%;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .home .glassShelf {
+    left: calc(50% + min(34vh, 30vw));
+  }
+}
+.walking:has(.lensControls.expanded) .lensControls {
+  z-index: 9;
+}
+
+.talkpin > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.talkpin.speaking {
+  flex-direction: column;
+  border-radius: 18px;
+  white-space: normal;
+  max-width: min(65vw, 227px);
+  gap: 3px;
+  padding: 9px 14px;
+}
+.talkpin.speaking span {
+  color: #ffda95;
+  font-size: 0.74rem;
+}
+.talkpin.speaking small {
+  line-height: 1.35;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+.rally {
+  position: absolute;
+  z-index: 6;
+  right: var(--pad);
+  bottom: calc(var(--bottom) + 73px);
+  display: grid;
+  grid-template-columns: auto 42px;
+  align-items: center;
+  gap: 4px;
+  background: #071e33e8;
+  box-shadow: 0 4px 14px #04152a45;
+  border-radius: 21px;
+  padding: 5px;
+  border: 1px solid #fce6b380;
+}
+.rally small {
+  font-size: 0.75rem;
+  grid-column: span 2;
+  text-align: center;
+  font-weight: 700;
+}
+.rally button {
+  font-size: 0.81rem;
+}
+.rally button:first-of-type {
+  color: #192234;
+  background: #ffe1a2;
+  padding: 0 12px;
+}
+.splat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse at 65% 70%, #fff 0 6%, #e6f7ff99 10%, transparent 19%),
+    radial-gradient(circle at 39% 50%, #fff, transparent 11%),
+    radial-gradient(circle at 45% 76%, #fbfcfff0, transparent 8%);
+  animation: spray 1.16s ease-out both;
+}
+@keyframes spray {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  18% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6%) scale(1.5);
+  }
+}
+.walking:has(.rally) .centerHint,
+.walking:has(.rally) .lock {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splat {
+    display: none;
+  }
+}
+
+@media (max-width: 435px) {
+  .walking:has(.rejoin) .lensToggle {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+  .walking:has(.rejoin) .lensToggle span {
+    display: none;
+  }
+}
+
+/* The visitor can reach the conversation list even if all the characters
+   have walked out of the frame. The floating markers never catch drags. */
+.chat-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.chat-pins .talkpin {
+  visibility: hidden;
+  display: flex;
+  min-width: 46px;
+  min-height: 46px;
+  line-height: 1.18;
+  padding-inline: 12px;
+  gap: 5px;
+}
+.chat-pins .compact {
+  padding: 0;
+  width: 46px;
+  border-radius: 50%;
+}
+.chat-pins .compact svg,
+.talk-access svg {
+  width: 21px;
+  height: 21px;
+  color: #ffda94;
+}
+.chat-pins .speaking {
+  width: min(65vw, 227px);
+  padding: 8px 10px;
+  line-height: 1.28;
+}
+.a-walk .a-meet {
+  padding: 0 14px 0 11px;
+  gap: 7px;
+  min-height: 46px;
+}
+.a-icon.talk-access,
+.a-meet.talk-access,
+.santaButtons .talk-access {
+  background: linear-gradient(140deg, #165562, #0a313c 80%);
+  border: 1px solid #eac983a3;
+}
+.a-icon.station-play {
+  background: #ffdc97;
+}
+.a-icon.station-play svg {
+  color: #382313;
+}
+.a-free-tools {
+  display: flex;
+  gap: 7px;
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--top) + 112px);
+  z-index: 6;
+  align-items: center;
+}
+.a-free-tools .a-return {
+  position: static;
+  display: inline-flex;
+  min-height: 46px;
+  gap: 5px;
+  padding: 0 12px;
+}
+.a-free-tools .a-return svg {
+  width: 16px;
+}
+.host-face {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+.a-invite .host-face > svg {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  background: #0d3e48;
+  color: #ffdb91;
+  border: 1px solid #eac983d9;
+  border-radius: 50%;
+  padding: 3px;
+  box-sizing: content-box;
+  width: 15px !important;
+  height: 15px !important;
+}
+.a-invite > div:first-child > button:first-child {
+  min-width: 0;
+  gap: 12px;
+}
+.a-invite > div:first-child > button:first-child span:last-child {
+  min-width: 0;
+}
+.a-invite > div:first-child {
+  gap: 5px;
+}
+.a-invite .a-icon {
+  height: 44px;
+  min-height: 44px;
+  width: 44px;
+}
+.a-invite small {
+  font-size: 0.665rem;
+  letter-spacing: 0.06em;
+}
+.a-invite b {
+  font-size: 1.12rem;
+}
+.a-invite .host-face .a-face {
+  width: 44px;
+  height: 44px;
+}
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  gap: 10px;
+}
+.chat-list header > svg {
+  color: #f5d193;
+}
+.chat-scroll {
+  overflow-y: auto;
+  touch-action: pan-y;
+  max-height: min(52vh, 420px);
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.chat-row {
+  border-top: 1px solid #f5d19335;
+  border-radius: 0;
+  display: flex;
+  width: 100%;
+  min-height: 63px;
+  gap: 13px;
+  padding: 7px 2px;
+  white-space: normal;
+  text-align: left;
+}
+.chat-row .a-face {
+  width: 45px;
+  height: 45px;
+  animation: none;
+}
+.chat-row > span:nth-child(2) {
+  flex: 1;
+}
+.chat-row b,
+.chat-row small {
+  display: block;
+  line-height: 1.28;
+}
+.chat-row small {
+  color: #c2dfdf;
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.chat-row svg {
+  color: #f5d193;
+}
+@media (max-width: 395px) {
+  .a-invite > div:first-child > button:first-child {
+    gap: 7px;
+  }
+  .a-invite b {
+    font-size: 1rem;
+  }
+  .a-invite small {
+    font-size: 0.635rem;
+    letter-spacing: 0.015em;
+  }
+  .a-invite .host-face .a-face {
+    width: 38px;
+    height: 38px;
+  }
+  .a-invite {
+    padding: 10px;
+  }
+  .a-walk {
+    gap: 5px;
+    right: 10px;
+  }
+  .a-walk .a-meet {
+    padding: 0 10px;
+  }
+  .a-game .a-tools .a-icon {
+    width: 44px;
+    min-height: 44px;
+    height: 44px;
+  }
+  .a-game .a-tools {
+    padding: 5px;
+  }
+  .a-game .a-score b {
+    font-size: 0.81rem;
+  }
+  .a-game .a-score span {
+    font-size: 0.75rem;
+  }
+  .a-invite > div:last-child:has(button:nth-child(4)) button {
+    font-size: 0.77rem;
+    padding: 0 3px;
+  }
+  .a-invite > div:last-child {
+    gap: 4px;
+  }
+  .a-invite > div:last-child button {
+    gap: 3px;
+    white-space: normal;
+    line-height: 1.15;
+    padding-block: 4px;
+  }
+  .a-invite > div:last-child:has(button:nth-child(4)) svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+@media (max-width: 350px) {
+  .a-invite {
+    width: calc(100% - 12px);
+    padding: 8px;
+  }
+  .a-invite > div:first-child {
+    gap: 3px;
+  }
+  .a-invite .host-face .a-face {
+    width: 34px;
+    height: 34px;
+  }
+  .a-invite .host-face > svg {
+    width: 13px !important;
+    height: 13px !important;
+    padding: 2px;
+  }
+  .a-invite b, .a-invite small {
+    overflow-wrap: anywhere;
+  }
+  .a-walk {
+    right: 7px;
+  }
+  .a-walk .a-meet {
+    font-size: 0.81rem;
+    gap: 5px;
+    padding: 0 9px;
+  }
+  .walking:has(.station-play) :is(.rally, .centerHint) {
+    bottom: calc(var(--bottom) + 113px);
+  }
+  .a-walk:has(.station-play) {
+    display: grid;
+    grid-template-columns: 44px auto;
+  }
+  .a-walk .station-play {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .a-walk .a-meet {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .a-walk button:first-child {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .santaButtons {
+    gap: 4px;
+  }
+  .santaButtons .circle {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+  .santaButtons .primary {
+    font-size: 0.8rem;
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .a-free-tools {
+    top: calc(var(--top) + 61px);
+  }
+  .a-free-tools .a-return {
+    font-size: 0.8rem;
+  }
+  .a-invite {
+    width: min(397px, 62vw);
+    padding: 8px;
+    gap: 5px;
+  }
+  .a-invite b {
+    font-size: 1rem;
+  }
+  .a-invite .a-chip {
+    font-size: 0.75rem;
+  }
+  .a-invite .host-face .a-face {
+    width: 36px;
+    height: 36px;
+  }
+  .chat-list {
+    gap: 7px;
+  }
+  .chat-list header h2 {
+    font-size: 1.45rem;
+  }
+  .chat-row {
+    min-height: 56px;
+  }
+  .chat-row .a-face {
+    height: 40px;
+    width: 40px;
+  }
+  .a-game .a-tools {
+    width: min(27%, 230px);
+  }
+}
+
+/* Tint the controls with light passing through the room. The dark undercoat
+   also keeps the icons readable without backdrop filtering. */
+.home .topRight button,
+.home .topLeft button,
+.home .choices .secondary,
+.home .snowTools {
+  background:
+    radial-gradient(ellipse 64px 54px at var(--glint-x, 14%) var(--glint-y, -12%), #ffffff40, transparent),
+    radial-gradient(ellipse at 85% 120%, #a2dcff38, transparent 58%),
+    linear-gradient(156deg, #fdf4ff1c, transparent 38%, #13153326 59%, #abadfa17), #14213c80;
+  backdrop-filter: blur(17px) saturate(165%);
+  -webkit-backdrop-filter: blur(17px) saturate(165%);
+  color: #fffaf1;
+  border: 1px solid #e6f6ff4a;
+  border-top-color: #fff6dea1;
+  border-left-color: #e9f9ff78;
+  box-shadow:
+    0 5px 16px #06091e48,
+    0 1px 3px #07091950,
+    inset 0 1px 5px #f2fdff24,
+    inset 0 -1px 1px #cdedff51;
+  text-shadow: 0 1px 4px #02062295;
+}
+.home .snowTools {
+  width: max-content;
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+}
+.home .snowTools::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(to right, transparent 6%, #fffdebda 21%, transparent 46%) top / 100% 1px no-repeat,
+    linear-gradient(to right, transparent 44%, #afe6ffab 78%, transparent 95%) bottom / 100% 1px no-repeat;
+}
+.home .snowTools button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  text-shadow: inherit;
+  color: inherit;
+}
+.home .snowTools svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
+  color: #fff6dc;
+  filter: drop-shadow(0 1px 2px #08112970);
+}
+.home .snowTools button[aria-label]:not(:last-child) {
+  padding: 0;
+  background: #e8f3ff0c;
+  box-shadow: inset 0 1px 1px #eafaff22;
+}
+.home .snowTools .shakeGlass {
+  color: #fff;
+  background:
+    radial-gradient(70% 50% at 54% 118%, #95f7ff82, transparent),
+    linear-gradient(160deg, #c3f2ff6e, #6bc4ec35 52%, #abd7ff39), #29619252;
+  border-color: #d6f4ff54;
+  border-top-color: #efffff96;
+  box-shadow:
+    inset 0 1px 3px #ffffff55,
+    inset 0 -2px 4px #9ee4ff30,
+    0 3px 7px #0b122d4f;
+  padding-inline: 14px;
+}
+.home .shakeGlass svg {
+  color: #ecfdff;
+  filter: drop-shadow(0 0 4px #76e3ffb8);
+}
+.toolSeam {
+  width: 1px;
+  height: 25px;
+  background: linear-gradient(transparent, #fffff59e, transparent);
+  margin: 0 2px;
+}
+.home .snowTools button:hover {
+  background-color: #d5f7ff27;
+}
+.home .snowTools button:active {
+  transform: scale(0.94);
+  background-color: #b3f3ff55;
+}
+@keyframes flurry {
+  20%,
+  60% {
+    transform: rotate(23deg) translateX(2px);
+  }
+  40%,
+  80% {
+    transform: rotate(-23deg) translateX(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home:not(.reduced) .shaking svg {
+    animation: flurry 0.52s ease-out;
+  }
+}
+@media (max-width: 365px) {
+  .home .snowTools {
+    gap: 1px;
+    padding: 4px;
+  }
+  .home .snowTools button,
+  .home .snowTools .shakeGlass {
+    padding-inline: 5px;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  .home .snowTools {
+    border-radius: 27px;
+    gap: 2px;
+  }
+  .toolSeam {
+    height: 1px;
+    width: 70%;
+    margin: 1px auto;
+    background: linear-gradient(90deg, transparent, #fffff593, transparent);
+  }
+  .home .snowTools button[aria-label]:not(:last-child) {
+    justify-self: center;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 360px) {
+  .home .snowTools {
+    gap: 0;
+    padding: 3px;
+  }
+  .home .glassShelf {
+    bottom: 40%;
+  }
+}

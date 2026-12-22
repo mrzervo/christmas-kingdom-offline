@@ -1,0 +1,673 @@
+main {
+  height: 100dvh;
+  max-height: 100%;
+  --pad: max(14px, env(safe-area-inset-right), env(safe-area-inset-left));
+}
+.fillScreen main,
+:fullscreen main {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  width: 100dvw;
+}
+.fillScreen .home .glassTip {
+  visibility: hidden;
+}
+.hud .expand,
+.walking .starCount,
+.navigate .pill,
+.navigate .circle,
+.homeSign .pill,
+.roomInteract .pill {
+  background:
+    linear-gradient(145deg, #ffffff19, transparent 47%), linear-gradient(169deg, #284057ab, #0d1b31da);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 5px 18px #08102242,
+    inset 0 1px #fff5;
+  border: 1px solid #fff0d54f;
+  min-height: 44px;
+}
+main.reframing:after,
+main.goingHome:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 111;
+  pointer-events: all;
+}
+main.goingHome:after {
+  background:
+    radial-gradient(ellipse, #ffffe6, #fae7bf80 39%, #5debd960 73%, #22234e),
+    repeating-conic-gradient(from 2deg at 50% 50%, #fff3d341 0 1deg, transparent 2deg 4deg);
+  animation: starReturn 1.48s ease-in-out both;
+}
+main.goingHome .stage {
+  animation: warpView 1.48s ease-in-out both;
+}
+@keyframes starReturn {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  42%,
+  52% {
+    opacity: 1;
+    transform: scale(1);
+    background-color: #fff9d8;
+  }
+}
+@keyframes warpView {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(3.6);
+    filter: blur(12px);
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+.riding :is(.topLeft, .topRight, .santaTrack, .santaButtons button, .santaControls:before) {
+  transition: opacity 0.38s;
+}
+.quietTour :is(.topLeft, .topRight, .santaTrack, .santaButtons button:not(.primary):not(.talk-access), .santaControls:before) {
+  opacity: 0;
+  pointer-events: none;
+}
+.quietTour :is(.topLeft, .topRight) button {
+  pointer-events: none;
+}
+.quietTour .santaButtons button.primary {
+  opacity: 0.68;
+  background: #0a1a2caa;
+  color: white;
+  box-shadow: none;
+  border: 1px solid #fff5;
+}
+.quietTour .santaControls {
+  background: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+.lastLetter {
+  padding-bottom: min(8vh, 74px);
+}
+.lastLetter .folds {
+  height: min(51vh, 510px);
+}
+.letterChoices {
+  position: absolute;
+  bottom: var(--bottom);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: auto;
+  animation: veil 0.7s both;
+}
+.letterChoices > div,
+.goPair,
+.navigate,
+.homeSign,
+.sockets,
+.trailCaption,
+.travellerHead,
+.kingdomMap nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.letterChoices button,
+.goPair button,
+.trailContent button,
+.miniQuest,
+.openChart {
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+.letterChoices > div button,
+.goPair button,
+.placeLine,
+.miniQuest,
+.openChart,
+.assistance {
+  background: linear-gradient(160deg, #223c51ee, #0a2033ed);
+  border: 1px solid #f7d39966;
+  box-shadow: inset 0 1px #fff1;
+}
+.letterChoices > div button:first-child,
+.trailContent .trailButton,
+.openChart,
+.trailContent .assistance {
+  background: linear-gradient(153deg, #fff3d1, #e6b565);
+  color: #35220d;
+  border-color: #ffefbd;
+  box-shadow:
+    inset 0 1px #fffc,
+    0 4px 22px #180c0726;
+}
+.letterChoices > button {
+  color: var(--ivory);
+  text-shadow: 0 1px 7px #0d1322;
+}
+.openChart {
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.25;
+  margin: 14px auto 2px;
+}
+.trailContent {
+  padding: 21px 20px 19px;
+  line-height: 1.47;
+  touch-action: pan-y;
+  background: radial-gradient(ellipse at top left, #24445d80, transparent 55%), #091e30;
+  color: #fff3df;
+  font-size: 14px;
+  overflow-x: hidden;
+}
+.atlas:has(.trailContent) {
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  overflow-y: auto;
+}
+.trailContent h2 {
+  font-size: clamp(27px, 8.5vw, 36px);
+  text-align: left;
+}
+.trailContent p {
+  color: #e6e9ec;
+  margin: 13px 0;
+  line-height: 1.53;
+}
+.trailContent .trailTip,
+.trailContent small {
+  font-size: 12px;
+  color: #c1d6d9;
+}
+.trailContent .trailTip {
+  margin: 5px 0 10px;
+}
+.travellerHead small {
+  color: #f4ce90;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  font-weight: 700;
+}
+.travellerHead img,
+.miniQuest img,
+.assistance img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.travellerHead {
+  gap: 13px;
+}
+.trailCaption {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.trailCaption b {
+  font: 600 1.55rem/1.03 var(--serif);
+  color: #ffe3ac;
+}
+.trailCaption span {
+  color: #f7dcac;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.trailContent .sockets {
+  gap: 1px;
+  justify-content: space-between;
+}
+.trailContent .sockets button {
+  flex: 1;
+  color: #93adbd;
+  min-width: 0;
+  padding: 0;
+  border-radius: 13px;
+}
+.trailContent .sockets .won,
+.starCount svg,
+.earnedText {
+  color: #ffda82;
+}
+.sockets button.chosen {
+  background: #ffeecc14;
+  box-shadow: inset 0 0 0 1px #ffe5aa8c;
+}
+.trailContent .sockets svg {
+  width: 24px;
+  height: 24px;
+}
+.goPair {
+  margin: 13px 0;
+}
+.trailContent .goPair button,
+.kingdomMap nav button {
+  flex: 1;
+  padding: 5px 7px;
+  font-size: 12px;
+  gap: 5px;
+  white-space: normal;
+}
+.goPair svg,
+.trailContent button svg,
+.openChart svg,
+.starCount svg,
+.navigate svg,
+.homeSign svg,
+.miniQuest svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.trailContent .placeLine {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  margin: 4px 0;
+  border-radius: 12px;
+  border: 1px solid #ffeaab21;
+  background: #fff1;
+}
+.trailContent .placeLine.selected {
+  background: #2a545a;
+  border-color: #dbd192aa;
+}
+.placeLine span {
+  flex: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.trailContent .assistance,
+.carryOn {
+  width: 100%;
+}
+.assistance img {
+  width: 30px;
+  height: 30px;
+}
+.prize {
+  display: block;
+  text-align: center;
+  margin-top: 5px;
+}
+.kingdomMap {
+  padding-top: 10px;
+}
+.trailContent .directoryBack {
+  padding: 3px 0;
+  color: #ffd994;
+}
+.kingdomMap nav {
+  background: #091a2b;
+  border-radius: 26px;
+  gap: 1px;
+  margin: 10px 0;
+}
+.kingdomMap nav [aria-pressed='true'] {
+  background: #264a5d;
+  color: #ffe7b1;
+}
+.mapPane {
+  text-align: center;
+}
+.mapPane .trailTip,
+.mapPane .trailCaption {
+  text-align: left;
+}
+.chart {
+  width: min(100%, 31dvh, 290px);
+  margin: 4px auto;
+  display: block;
+}
+.kingdomMap input {
+  padding: 10px 15px;
+  width: 100%;
+  border-radius: 16px;
+  background: #02142295;
+  min-height: 44px;
+  border: 1px solid #a4ddff51;
+  color: var(--ivory);
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.placesList {
+  max-height: 200px;
+  overflow: auto;
+  overscroll-behavior: auto;
+}
+.starCount,
+.navigate,
+.homeSign,
+.stand,
+.roomInteract,
+.miniQuest,
+.notice,
+.roomLine {
+  position: absolute;
+  z-index: 6;
+  pointer-events: auto;
+}
+.walking .starCount {
+  top: calc(var(--top) + 56px);
+  left: var(--pad);
+  font-size: 13px;
+  padding-inline: 12px;
+  color: var(--ivory);
+}
+.navigate,
+.miniQuest,
+.roomLine,
+.notice,
+.homeSign,
+.roomInteract {
+  top: calc(var(--top) + 110px);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 30px);
+}
+.navigate .pill,
+.homeSign .pill {
+  padding: 8px 14px;
+  white-space: normal;
+  line-height: 1.25;
+  font-size: 0.85rem;
+  color: #ffe6af;
+}
+.navigate .pill:disabled {
+  opacity: 1;
+}
+.navigate .pill span {
+  max-width: 64vw;
+}
+.miniQuest {
+  border-radius: 21px;
+  line-height: 1.5;
+  display: flex;
+  padding: 7px 11px;
+  gap: 9px;
+  text-align: left;
+}
+.miniQuest small {
+  display: block;
+  color: #d3e4eb;
+  font-size: 11px;
+}
+.miniQuest svg {
+  padding: 10px;
+  width: 37px;
+  height: 37px;
+}
+.notice,
+.roomLine {
+  padding: 12px 16px;
+  text-align: center;
+  border-radius: 21px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: #ffebbe;
+  background: #07192dd6;
+  backdrop-filter: blur(16px);
+  font-size: 13px;
+  white-space: normal;
+  pointer-events: none;
+}
+.navigate + .notice {
+  top: calc(var(--top) + 169px);
+}
+.homeSign {
+  top: calc(var(--top) + 56px);
+  max-width: calc(100vw - 22px);
+}
+.roomLine {
+  max-width: min(390px, 94vw);
+}
+.roomInteract {
+  top: auto;
+  bottom: calc(var(--bottom) + 60px);
+}
+.stand {
+  bottom: var(--bottom);
+  right: var(--pad);
+}
+.indoors .rejoin {
+  top: auto;
+  bottom: var(--bottom);
+  left: auto;
+  right: var(--pad);
+  translate: 0;
+}
+.indoors:has(.stand) .rejoin {
+  display: none;
+}
+.doorView {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  overflow: hidden;
+  animation: enterHouse 0.72s both;
+}
+.doorView i {
+  width: 50%;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #491f1c, #7e4329 24%, #311c16 25%);
+  box-shadow: inset 0 0 46px #100909;
+  animation: swingHouse 0.72s ease-out both;
+}
+.doorView i + i {
+  animation-name: swingRight;
+}
+@keyframes swingHouse {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes swingRight {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes enterHouse {
+  0% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+.reduced .doorView {
+  display: none;
+}
+@media (max-width: 620px) {
+  .hud .topRight .pill.view,
+  .topLeft .pill.village {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .hud .topRight .pill.view span {
+    display: none;
+  }
+  .hud .topLeft,
+  .hud .topRight {
+    gap: 5px;
+  }
+  .centerHint .pill {
+    white-space: normal;
+    max-width: 58vw;
+    padding: 6px 12px;
+    line-height: 1.28;
+  }
+  .letterChoices > div button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .trailContent {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 359px) {
+  .hud .topLeft,
+  .hud .topRight {
+    gap: 2px;
+  }
+  .walk .hud .circle,
+  .hud .topRight .circle,
+  .hud .topLeft .circle {
+    min-width: 40px;
+    width: 40px;
+  }
+  .trailContent .goPair button {
+    gap: 4px;
+    white-space: normal;
+    line-height: 1.2;
+    padding-inline: 6px;
+  }
+  .trailContent .goPair button svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .trailContent .placeLine {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .sockets button svg {
+    width: 21px;
+  }
+  .travellerHead img {
+    width: 36px;
+  }
+  .letterChoices > div button {
+    padding: 6px 8px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .walking .navigate,
+  .walking .homeSign {
+    top: var(--top);
+  }
+  .miniQuest {
+    display: none;
+  }
+  .walking .navigate,
+  .walking .homeSign {
+    max-width: calc(100vw - 390px);
+  }
+  .navigate .pill span {
+    max-width: 29vw;
+  }
+  .walking:has(.navigate, .homeSign) .hud .topLeft .pill.village,
+  .walking:has(.navigate, .homeSign) .topRight .pill.view {
+    font-size: 0;
+    width: 44px;
+    padding: 0;
+    gap: 0;
+  }
+  .walking:has(.navigate, .homeSign) .topRight .pill.view span {
+    display: none;
+  }
+  .lastLetter {
+    padding-bottom: 50px;
+  }
+  .letterChoices {
+    display: flex;
+    bottom: 4px;
+  }
+  .lastLetter .folds {
+    width: min(68vw, 108vh);
+    height: 60vh;
+  }
+  .lastLetter .script {
+    width: 37vh;
+    margin-bottom: 1vh;
+  }
+  .letterChoices button {
+    font-size: 12px;
+  }
+  .atlas:has(.kingdomMap) {
+    width: min(94vw, 810px);
+  }
+  .kingdomMap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 20px;
+  }
+  .kingdomMap .mapPane {
+    grid-column: 1;
+    grid-row: 1/6;
+    align-self: center;
+  }
+  .kingdomMap .chart {
+    width: 42vh;
+  }
+  .kingdomMap .placesList {
+    max-height: 128px;
+  }
+  .kingdomMap .directoryBack {
+    justify-self: start;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .lastLetter .folds {
+    height: 46vh;
+  }
+  .lastLetter {
+    padding-bottom: 13vh;
+  }
+  .letterChoices {
+    bottom: 4px;
+  }
+}
+
+.letterChoices {
+  animation: choiceShow 0.75s ease-out 0.78s both;
+}
+@keyframes choiceShow {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.letter .sprig {
+  width: min(15%, 8vh);
+}
+.lastLetter .sprig {
+  width: min(15%, 7vh);
+}
+.quietTour .santaButtons button:not(.primary):not(.talk-access) {
+  pointer-events: none;
+}
+.skyWatch :is(.a-walk, .centerHint, .aim, .chat-pins, .stick, .lensControls) {
+  opacity: 0;
+  pointer-events: none;
+}
+.skyWatch .topLeft,
+.skyWatch .topRight {
+  opacity: 0.4;
+}
+.trailContent .trailButton svg,
+.openChart svg {
+  color: #523209;
+}
+.fillScreen main:not(.home) .hud .expand {
+  border-color: #ffebc38c;
+}
