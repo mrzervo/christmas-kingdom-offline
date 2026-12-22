@@ -6,4 +6,4 @@ You may download, inspect, build, play and modify the original game on your own 
 
 Redistributing or republishing copies, selling the game, offering a public hosted copy, or reusing the original art, music or code in a commercial project requires permission from the relevant rights holders. This does not restrict rights granted independently under applicable law, the hosting platform's terms or the licences of third-party components.
 
-Third-party materials remain subject to their own terms. See [the notices](THIRD_PARTY_NOTICES.txt).
+Third-party materials remain subject to their own terms. See [the notices](https://github.com/mrzervo/christmas-kingdom-offline/blob/main/THIRD_PARTY_NOTICES.txt).
