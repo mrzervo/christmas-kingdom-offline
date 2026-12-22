@@ -1,3 +1,4 @@
-*.zip binary
-*.md text eol=lf
-SHA256SUMS text eol=lf
+* -text
+*.html binary linguist-generated
+*.js binary linguist-generated
+THIRD_PARTY_NOTICES.txt -whitespace
