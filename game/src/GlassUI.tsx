@@ -118,10 +118,7 @@ function Closet({ g, close }: { g: Game; close: () => void }) {
 }
 type XY = [number, number]
 function soundGlass(g: Game) {
-  if (!g.muted) {
-    g.audio.unlock(g.wish.song)
-    g.adjust()
-  }
+  if (!g.muted) g.sound()
 }
 export function GlobeTouch({ g }: { g: Game }) {
   const scene = useRef<HTMLButtonElement>(null)
@@ -199,7 +196,10 @@ export function GlobeTouch({ g }: { g: Game }) {
       onPointerMove={(e) => {
         const a = fingers.get(e.pointerId)
         if (!a) return
-        if (Math.hypot(e.clientX - anchor.current[0], e.clientY - anchor.current[1]) > 5) drag.current = true
+        if (!drag.current && Math.hypot(e.clientX - anchor.current[0], e.clientY - anchor.current[1]) > 5) {
+          drag.current = true
+          if (fingers.size === 1 && !g.muted) g.audio.cue('pipNote', undefined, e.clientX < anchor.current[0] ? 2 : 4)
+        }
         const before = pinch()
         fingers.set(e.pointerId, [e.clientX, e.clientY])
         if (fingers.size >= 2) {
@@ -222,13 +222,17 @@ export function GlobeTouch({ g }: { g: Game }) {
     </button>
   )
 }
-export function GlassBar({ g }: { g: Game }) {
+export function GlassBar({ g, waiting }: { g: Game; waiting: boolean }) {
   const [closet, open] = useState(false)
   const [shaking, setShaking] = useState(false)
   return (
     <>
       <div className="glassShelf">
-        <span className="glassTip">Drag to orbit · Double-tap to focus</span>
+        {waiting ? (
+          <button className="winterListen globeSpeaker" onClick={() => g.sound()}>
+            <span aria-hidden="true">♫</span>Tap to bring the magic to life
+          </button>
+        ) : <span className="glassTip">Drag to orbit · Double-tap to focus</span>}
         <div
           className="snowTools"
           role="group"

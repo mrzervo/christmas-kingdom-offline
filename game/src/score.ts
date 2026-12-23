@@ -1,7 +1,8 @@
+import { winterScore } from './winterBox.ts'
 // Instrumental settings of the traditional tunes and the 1916 Shchedryk.
 // No recordings or modern commercial arrangements are sampled.
-export type Song = 'carol' | 'wish' | 'silent'
-export type Instrument = 'glass' | 'string' | 'choir' | 'bass' | 'jingle' | 'pluck'
+export type Song = 'carol' | 'wish' | 'silent' | 'winter'
+export type Instrument = 'glass' | 'string' | 'choir' | 'bass' | 'jingle' | 'pluck' | 'box'
 export interface Note {
   at: number // eighth notes from the start of a measure
   duration: number // eighth notes, including natural resonance for struck voices
@@ -381,6 +382,7 @@ function candlelight() {
 }
 
 export const scores: Record<Song, Score> = {
+  winter: winterScore,
   carol: winterBells(),
   wish: christmasWaltz(),
   silent: candlelight(),

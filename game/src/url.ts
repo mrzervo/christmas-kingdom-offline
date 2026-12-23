@@ -1,7 +1,9 @@
 import type { LocalTrack } from './soundtrack.ts'
 import { design, type Personal } from './memories.ts'
 import { tr, validLanguage, type Language } from './i18n.ts'
+import { winterTitle } from './winterBox.ts'
 export const themes = {
+  winter: winterTitle,
   carol: 'Carol of the Bells',
   wish: 'We Wish You a Merry Christmas',
   silent: 'Silent Night',
@@ -28,10 +30,9 @@ export type Wish = Personal & {
   mp3?: LocalTrack
   lang?: Language
 }
-// The opening card and the editor share one default. The synthesiser plays
-// Carol of the Bells if the bundled studio track is unavailable.
+// The globe plays the music box. The adventure opens with the orchestral carol.
 export function blankCard(lang?: Language): Wish {
-  return { to: '', msg: '', from: '', lang, song: 'carol', recording: true, paper: 'keepsake' }
+  return { to: '', msg: '', from: '', lang, song: 'carol', recording: false, paper: 'keepsake' }
 }
 export const body =
   'If I could wrap up a moment for you, it would be this one. Snow on your sleeves, something warm in your hands, and the whole village lighting up just because you’re here.\n\nMerry Christmas, with love.'
@@ -52,7 +53,7 @@ export function parse(search: string): Wish {
     to: p.get('to') || '',
     from: p.get('from') || '',
     msg: p.get('msg') || '',
-    song: track === 'silent' || track === 'wish' ? track : 'carol',
+    song: track === 'silent' || track === 'wish' || track === 'winter' ? track : 'carol',
   }
 }
 export function letter(w: Wish, holiday = false) {

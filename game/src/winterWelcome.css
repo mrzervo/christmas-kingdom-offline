@@ -1,0 +1,108 @@
+/* A letter at the globe, at the reading desk and at the end of the tour. */
+.home .invitation:has(.winterPost) {
+  height: auto;
+  bottom: max(var(--bottom), 2.4vh);
+  width: min(94vw, 392px);
+}
+.home .invitation:has(.winterPost) .quiet {
+  margin-top: 0;
+  min-height: 40px;
+}
+.invitation a.winterPost, .postScene .finalActions a.winterPost {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  pointer-events: auto;
+  padding: 9px 17px;
+  min-height: 48px;
+  width: fit-content;
+  max-width: 100%;
+  text-align: left;
+  border: 1px solid #ffe4a270;
+  background: linear-gradient(120deg, #263244ed, #101f35f2 72%);
+  color: #ffdfa0;
+  box-shadow: inset 0 1px 0 #fff5d510, 0 3px 14px #08122152, 0 0 18px #e8a85620;
+  border-radius: 18px;
+  text-decoration: none;
+  font: 700 14px/1.27 var(--display);
+  touch-action: manipulation;
+  transition: border-color .2s, box-shadow .2s;
+}
+.globeTrack { font-size: .8rem; color: #ffdda1; margin: 9px 0 }
+.winterPost > svg { flex: none }
+.winterPost strong { display: block; font-weight: 700 }
+.winterPost small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.25; font-weight: 500; color: #ffefd8 }
+.winterPost .onlineOnly { font-size: 10.5px; color: #e3d4bf }
+.winterPost .sealedNote { animation: winterFloat 4.6s ease-in-out infinite; filter: drop-shadow(0 2px 4px #e3994338) }
+@keyframes winterFloat { 0%,100% { transform:translateY(1.4px) } 50% { transform:translateY(-1.6px) } }
+.invitation a.winterPost:is(:hover,:focus-visible), .postScene .finalActions a.winterPost:is(:hover,:focus-visible) {
+  border-color: #ffde99;
+  box-shadow: 0 0 19px #ffb54e42;
+}
+.winterPost:focus-visible, .winterListen:focus-visible { outline: 2px solid #fff1ce; outline-offset: 3px }
+.postScene .deskTools .finalActions {
+  max-width: 100%;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px;
+}
+.postScene .finalActions a.winterPost {
+  min-height: 40px;
+  font-size: .785rem;
+  padding: 6px 12px;
+  gap: 7px;
+  border-radius: 18px;
+}
+.postScene .deskTools:has(.winterPost) { max-width: calc(100vw - 16px) }
+.postScene .finalActions .sealedNote { width: 25px; height: 22px }
+.glassShelf .winterListen {
+  pointer-events: auto; margin: 0 auto 7px; padding: 6px 13px;
+  min-height: 35px; font-size: .78rem; border: 1px solid #ffdf9566;
+  background: #0c1d32e8; color: #fff0ce;
+}
+.winterListen span { color: #ffd389; font-size: 1.05rem }
+@media (orientation: portrait) {
+  .home:has(.invitation .winterPost) .glassShelf {
+    --shelf: calc(max(var(--bottom), 2.4vh) + 153px);
+    bottom: var(--shelf);
+  }
+  .home:has(.invitation .onlineOnly) .glassShelf { --shelf: calc(max(var(--bottom), 2.4vh) + 169px) }
+  .home:has(.winterPost) .glassTip { display: none }
+  .invitation a.winterPost { display: flex; margin-inline: auto; width: min(100%, 340px) }
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  .home:has(.invitation .winterPost) .winterListen {
+    position: absolute; bottom: calc(68dvh - var(--shelf)); margin: 0;
+    left: 50%; translate: -50% 0; white-space: nowrap;
+  }
+}
+@media (orientation: portrait) and (max-width: 365px) {
+  .invitation a.winterPost { padding-inline: 10px; font-size: 12.6px; gap: 7px }
+  .winterPost small { font-size: 10.8px }
+}
+@media (orientation: landscape) {
+  .glassShelf .winterListen { position: absolute; width: 140px; white-space: normal; left: 50%; translate: -50% 0; bottom: 100% }
+  .home .invitation:has(.winterPost) .quiet { display: flex; margin-inline: auto }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .home:has(.invitation .winterPost) .glassShelf { left: var(--pad); right: auto; bottom: 44% }
+  .home .invitation:has(.winterPost) {
+    width: min(31vw, 232px); left: auto; right: var(--pad); bottom: max(var(--bottom), 5vh); transform: none;
+  }
+  .home .invitation:has(.winterPost) .choices { flex-direction: column; gap: 7px }
+  .home .invitation:has(.winterPost) .choices button { width: 100%; padding: 0 5px; min-height: 42px; font-size: 13px }
+  .invitation a.winterPost { font-size: 12px; border-radius: 15px; padding: 7px 10px; gap: 7px }
+  .invitation .sealedNote { width: 25px }
+  .invitation a.winterPost small:not(.onlineOnly), .invitation .winterPost svg:last-child { display: none }
+  .postScene .deskTools .finalActions { width: 100% }
+  .glassShelf .winterListen { bottom: auto; top: 100%; left: 0; translate: none; margin-top: 5px; font-size: 11px }
+}
+@media (orientation: landscape) and (max-height: 455px) {
+  .glassShelf .winterListen { left: calc(100% + 6px); top: auto; bottom: 0; width: min(126px, 23vw); padding: 6px; white-space: normal }
+}
+@media (aspect-ratio: 1/1) {
+  .home:has(.invitation .winterPost) .glassShelf { left: 50%; translate: -50% 0 }
+  .home:has(.invitation .winterPost) .snowTools { display: flex }
+}
+@media (prefers-reduced-motion:reduce) { .winterPost .sealedNote { animation: none } }
+.reduced .winterPost .sealedNote { animation: none }

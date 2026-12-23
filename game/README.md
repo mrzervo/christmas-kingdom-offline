@@ -39,7 +39,7 @@ The verification command checks sensitive markers, runs the local game tests, ty
 | Automatic tour | `santaTour.ts`, `tour.ts`, `opening.ts`, `kingdom.ts` |
 | Village and fallback | `scene.ts`, `paintedWorld.ts`, `layout.ts` |
 | Activities and progress | `activities.ts`, `challenges.ts`, `treasures.ts`, `expedition.ts` |
-| Music | `audio.ts`, `score.ts`, `soundtrack.ts` |
+| Music | `audio.ts`, `score.ts`, `winterBox.ts`, `soundtrack.ts` |
 | Languages | `i18n.ts`, `lexicon.ts`, `localStory.ts` |
 
 ## Troubleshooting

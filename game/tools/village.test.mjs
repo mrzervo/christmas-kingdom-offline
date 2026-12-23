@@ -19,7 +19,7 @@ test('entire route and slope clearance at 100 samples/s', () => {
   assert.equal(blocked(V(-2, 1, 14), V(-12, 1, 14)), true)
 })
 test('ordered tour, pause and finale with each arrangement', () => {
-  for (const song of ['carol', 'wish', 'silent']) {
+  for (const song of ['carol', 'wish', 'silent', 'winter']) {
     const g = new Game('?song=' + song),
       cam = new PerspectiveCamera(),
       log = []
@@ -62,6 +62,11 @@ test('ordered tour, pause and finale with each arrangement', () => {
 })
 test('all three loops have ranged scores and a melody on a common six-eighth clock', () => {
   for (const [key, s] of Object.entries(scores)) {
+    if (key === 'winter') {
+      assert.equal(s.bars.length, 16)
+      assert(s.bars.flat().every(n => n.voice === 'box' && n.midi > 0 && n.at >= 0 && n.at < 6))
+      continue
+    }
     assert(s.bars.length >= 24)
     for (const n of s.bars.flat())
       assert(n.at >= 0 && n.at < 6 && n.midi < 128 && n.midi > 0 && n.duration > 0, key)

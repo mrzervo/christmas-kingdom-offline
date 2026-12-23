@@ -1,6 +1,6 @@
 # Christmas Kingdom · Symphony of Lights
 
-Take a sleigh ride through a snow globe, step off to explore the village and open a Christmas letter. The adventure includes 24 stops, two studio tracks and three music-box carols.
+Take a sleigh ride through a snow globe, step off to explore the village and open a Christmas letter. The adventure includes 24 stops, two studio tracks, three carols and the Little Worlds music box.
 
 [![The snow globe and the Christmas Kingdom village. Open the trailer.](docs/Christmas-Kingdom.jpg)](https://github.com/mrzervo/christmas-kingdom-offline/raw/refs/heads/previews/01-Trailer.mp4)
 
@@ -15,6 +15,10 @@ Take a sleigh ride through a snow globe, step off to explore the village and ope
 1. Use **Code → Download ZIP** on this page. On mobile, try the desktop version of GitHub if the Code menu is hidden.
 2. Extract the entire ZIP. Keep the three `village-*.js` artwork files next to the HTML. Open **Christmas_Kingdom_Offline.html** in a browser with JavaScript enabled. You can disconnect before opening it for the first time.
 3. Select **Tour with Santa** for the automatic journey. Choose **Take over** whenever you want to play, then **Resume tour** to rejoin Santa. A tap brings hidden controls back.
+
+**Little Worlds — A Winter Night** starts when the snow globe is ready. Tap the music prompt if your browser asks for a gesture. Santa’s tour and walking mode start with **Carol of the Bells** by default.
+
+**Craft your own Christmas letter** opens North Pole Post in a new tab. You can also start a letter after opening a greeting or finishing the tour. Only the online letter creator needs internet access. Your game stays open.
 
 **View greeting** opens the letter right away. **Map** lets you choose a destination. In Settings, change the language, music, volume and motion preferences.
 

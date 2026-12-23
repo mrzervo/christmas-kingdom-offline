@@ -159,7 +159,7 @@ export class Excursions {
     g.panel = ''
     g.paused = false
     g.hint = ''
-    g.sound()
+    g.sound(g.wish.song)
     if (g.mode === 'globe' && where !== 'kingdom' && where !== 'tour' && g.recordingRequested && !g.muted)
       void g.recording(true, true)
     this.pending = where

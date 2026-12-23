@@ -1,3 +1,4 @@
+import { ringBox } from './winterBox.ts'
 import { Vector3, type Camera } from 'three'
 import { motif, pitch, scores, type Note, type Song } from './score.ts'
 
@@ -153,6 +154,16 @@ class Synth {
     const v = note.strength
     const d = note.duration * eighth
     switch (note.voice) {
+      case 'box': {
+        const { osc, amp } = ringBox(deck.head, t, f, v)
+        this.voices.add(osc)
+        osc.onended = () => {
+          this.voices.delete(osc)
+          osc.disconnect()
+          amp.disconnect()
+        }
+        break
+      }
       case 'glass':
         this.celesta(deck.head, t, f, Math.max(0.94, d), 0.078 * v)
         break
@@ -392,6 +403,11 @@ export class VillageAudio {
         ? this.oldKey
         : this.current.song
   }
+  onPlaybackChange(callback: () => void) {
+    const ctx = this.ctx
+    ctx?.addEventListener('statechange', callback)
+    return () => ctx?.removeEventListener('statechange', callback)
+  }
   get stats() {
     return {
       state: this.ctx?.state ?? (this.disposed ? 'closed' : 'locked'),
@@ -523,7 +539,11 @@ export class VillageAudio {
     const ctx = this.ctx!
     const main = gain(ctx, this.ensemble, first ? 1 : 0)
     // Leave space for the first bell and the unfinished motif before the tune enters.
-    const bar = first ? -Math.ceil(8 / (6 * scores[song].eighth)) : 0
+    if (first && song === 'winter') {
+      main.gain.setValueAtTime(0.35, ctx.currentTime)
+      main.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.55)
+    }
+    const bar = first && song !== 'winter' ? -Math.ceil(8 / (6 * scores[song].eighth)) : 0
     return {
       song,
       main,
@@ -551,6 +571,11 @@ export class VillageAudio {
           ]
         : s.bars[d.bar]
     for (const note of events) this.synth.render(d, note, at, s.eighth)
+    if (d.song === 'winter') {
+      d.bar = (d.bar + 1) % s.bars.length
+      this.totalNotes += events.length
+      return
+    }
     if (this.layers && d.bar >= 0) {
       const f = hz((events.find((note) => note.voice === 'bass')?.midi ?? s.root - 24) + 12)
       const m = this.synth,
@@ -586,6 +611,9 @@ export class VillageAudio {
     }
     // If a device slept without pausing AudioContext, rebase instead of stacking late notes.
     if (this.startOfBar < now - 0.04) this.startOfBar = now + 0.035
+    // Start the entrance crossfade immediately instead of waiting for a full bar.
+    if (this.desired !== this.current.song && (this.current.song === 'winter' || this.desired === 'winter'))
+      this.startOfBar = now + 0.035
     if (this.startOfBar <= now + 0.27) {
       const t = Math.max(now + 0.006, this.startOfBar)
       if (this.desired !== this.current.song) {
@@ -596,7 +624,8 @@ export class VillageAudio {
         // Overlap a single downbeat and sustain the previous chord under the entrance.
         const duration = Math.min(1.25, scores[this.desired].eighth * 4)
         const root = hz(scores[old.song].root - 12)
-        this.synth.tone(old.head, t, root, duration, 0.029, this.synth.vowel(root), 0.14, 0.57)
+        if (old.song !== 'winter' && this.desired !== 'winter')
+          this.synth.tone(old.head, t, root, duration, 0.029, this.synth.vowel(root), 0.14, 0.57)
         old.main.gain.setValueAtTime(1, t)
         old.main.gain.linearRampToValueAtTime(0, t + duration)
         old.expires = t + duration + 0.01

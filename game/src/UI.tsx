@@ -1,3 +1,4 @@
+import { LetterLink, useOpeningSound } from './WinterWelcome.tsx'
 import { GlobeTouch, GlassBar, Viewfinder } from './GlassUI.tsx'
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import {
@@ -70,9 +71,10 @@ function Drawer({ g }: { g: Game }) {
     const next = chooseTheme(g.wish, choice)
     g.wish = next
     if (next.recording) g.muted = false
-    if (g.mode !== 'globe') g.sound()
-    void g.recording(!!next.recording)
-    g.audio.setSong(next.song)
+    if (!next.recording && g.mode === 'globe') g.globeTheme = next.song
+    g.sound()
+    void g.recording(!!next.recording, !!next.recording)
+    g.audio.setSong(g.sceneSong)
     g.notify()
   }
   return (
@@ -96,6 +98,9 @@ function Drawer({ g }: { g: Game }) {
       </div>
       <h2>Sound &amp; motion</h2>
       <LanguageMenu g={g} />
+      {g.mode === 'globe' && g.globeTheme === 'winter' && !g.audio.playingRecord && (
+        <p className="globeTrack">{tr('Snow globe')} · {tr('Little Worlds — A Winter Night')}</p>
+      )}
       <label>
         Theme song
         <div className="select">
@@ -362,7 +367,8 @@ export default function UI({ g, c }: { g: Game; c: PerspectiveCamera }) {
       setTimeout(() => tell(''), 3600)
     }
   }
-  const muteLabel = g.muted ? 'Turn sound on' : 'Mute sound'
+  const waiting = useOpeningSound(g)
+  const muteLabel = waiting || g.muted ? 'Turn sound on' : 'Mute sound'
   return (
     <main
       onClickCapture={(e) => {
@@ -421,18 +427,18 @@ export default function UI({ g, c }: { g: Game; c: PerspectiveCamera }) {
                 </button>
               )}
               <button
-                className="circle"
+                className="circle globeSpeaker"
                 title={muteLabel}
                 aria-label={muteLabel}
                 onClick={() => {
-                  g.muted = !g.muted
+                  g.muted = waiting || (globe && g.audio.stats.state === 'suspended') ? false : !g.muted
                   g.sound()
                   if (!g.muted && g.mode !== 'globe' && g.recordingRequested && !g.audio.playingRecord)
                     void g.recording(true)
                   g.notify()
                 }}
               >
-                {g.muted ? <VolumeX /> : <Volume2 />}
+                {waiting || g.muted ? <VolumeX /> : <Volume2 />}
               </button>
               <button
                 className="circle"
@@ -481,6 +487,7 @@ export default function UI({ g, c }: { g: Game; c: PerspectiveCamera }) {
                       <Footprints />
                       Explore on foot
                     </button>
+                    <LetterLink place={g.kingdom.ending ? 'finale' : 'globe'} />
                   </div>
                 </>
               ) : g.kingdom.overview ? (
@@ -515,7 +522,7 @@ export default function UI({ g, c }: { g: Game; c: PerspectiveCamera }) {
                 </>
               ))}
           </div>
-          {!g.reading && globe && !g.panel && <GlassBar g={g} />}
+          {!g.reading && globe && !g.panel && <GlassBar g={g} waiting={waiting} />}
           {!globe && <Viewfinder g={g} />}
           <Adventure g={g} />
           <Explorer g={g} />

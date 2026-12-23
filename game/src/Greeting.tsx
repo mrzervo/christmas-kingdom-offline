@@ -1,3 +1,4 @@
+import { LetterLink } from './WinterWelcome.tsx'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ChevronLeft,
@@ -170,6 +171,7 @@ function Reader({ g, pages }: { g: Game; pages: Pages }) {
               {g.mode === 'globe' ? 'Back to the globe' : 'Return to the village'}
             </button>
           )}
+          <LetterLink place={g.finalRead ? 'finale' : 'letter'} />
         </div>
       </footer>
     </div>

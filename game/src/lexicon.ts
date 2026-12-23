@@ -1,4 +1,12 @@
 export const dictionary=`
+Craft your own Christmas letter|写一封自己的圣诞信|クリスマスの手紙を書く|나만의 크리스마스 편지 쓰기
+Send a little magic to someone you love.|给心爱的人送去一点魔法。|大切な人に小さな魔法を。|사랑하는 사람에게 작은 마법을 선물하세요.
+Send a little magic of your own|也送出你的圣诞心意|あなたも魔法を贈ろう|나만의 작은 마법 보내기
+Give someone their own Christmas adventure|送给亲友一场专属的圣诞冒险|大切な人に聖夜の冒険を贈る|소중한 사람에게 크리스마스 모험 선물하기
+Internet required|需要联网|要インターネット接続|인터넷 연결 필요
+Snow globe|水晶球|スノードーム|스노 글로브
+Tap to bring the magic to life|轻触开启音乐|タップして音楽を再生|탭하여 음악 재생
+Little Worlds — A Winter Night|Little Worlds — 冬夜|Little Worlds — 冬の夜|Little Worlds — 겨울밤
 Play studio recording|播放工作室录音|スタジオ録音を再生|스튜디오 녹음 재생
 Language|语言|言語|언어
 Lighting the village|正在点亮村庄|村に明かりを灯しています|마을에 불을 켜는 중

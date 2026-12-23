@@ -1,5 +1,10 @@
 # Release notes
 
+## Music box and Christmas letters · 23 December 2026
+
+- Hear Little Worlds — A Winter Night at the snow globe. Tap the music prompt if your browser needs a gesture. The village opens with Carol of the Bells by default. You can choose another theme in Settings.
+- Craft a Christmas letter from the opening screen, an open greeting or the end of Santa’s journey. The optional link opens North Pole Post in a new tab. The game, music and greeting still work offline.
+
 ## Orbit controls · 23 December 2026
 
 - Keep the traveller facing the direction they walked in Orbit, including after a camera change. Looking around and zooming leave movement controls aligned with the screen.

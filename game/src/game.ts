@@ -79,6 +79,13 @@ export class Game {
   reduced = false
   low = false
   muted = false
+  // The snow globe has its own theme. Sender and gameplay choices live on the wish.
+  globeTheme: Wish['song'] = 'winter'
+  genericGreeting = false
+  get sceneSong() {
+    return this.mode === 'globe' && (!this.reading || this.genericGreeting)
+      ? this.globeTheme : this.wish.song
+  }
   quality = 1
   retryLoad?: () => void
   ready = 0
@@ -196,9 +203,9 @@ export class Game {
     this.panel = panel
     this.notify()
   }
-  sound() {
+  sound(song = this.sceneSong) {
     if (!this.muted) {
-      this.audio.unlock(this.wish.song)
+      this.audio.unlock(song)
       this.active = true
     }
     this.adjust()
@@ -222,7 +229,7 @@ export class Game {
     this.visit.reset()
     this.eve = new Eve()
     this.muted = mute
-    this.sound()
+    this.sound(this.wish.song)
     this.feet = new Feet()
     this.kingdom.reset(mode === 'kingdom')
     if (this.recordingRequested && !this.muted) void this.recording(true, true)
@@ -253,12 +260,14 @@ export class Game {
     this.visit.reset()
     this.focus()
     this.mode = 'globe'
+    this.globeTheme = 'winter'
     this.recordChange++
     if (this.active) void this.audio.selectRecording(this.recordingSrc, false)
     this.paused = false
     this.reading = false
     this.trip = 0
     this.audio.letter(false)
+    this.audio.setSong(this.sceneSong)
     this.fx = new Actions(this)
     if (this.explore.isLit) this.fx.lit = true
     this.notify()
@@ -288,6 +297,7 @@ export class Game {
   closeLetter() {
     this.reading = false
     this.audio.letter(false)
+    if (this.mode === 'globe') this.audio.setSong(this.sceneSong)
     if (this.mode === 'globe' && (this.wish.custom || this.wish.session) && this.active) {
       this.recordChange++
       void this.audio.selectRecording('', false)

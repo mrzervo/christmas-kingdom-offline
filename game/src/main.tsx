@@ -21,13 +21,15 @@ import './within.css'
 import './stars.css'
 import './treasures.css'
 import './north.css'
+import './winterWelcome.css'
 
 const root = createRoot(document.getElementById('root')!)
 const g = new Game('')
 g.received = true
+g.genericGreeting = true
 g.testDrive.visible = false
 g.wish = blankCard(getLanguage())
-g.recordingRequested = true
+g.recordingRequested = !!g.wish.recording
 activate(g.wish.lang!)
 registerStories()
 g.showLessons = true
