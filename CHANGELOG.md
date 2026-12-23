@@ -1,5 +1,10 @@
 # Release notes
 
+## Orbit controls · 23 December 2026
+
+- Keep the traveller facing the direction they walked in Orbit, including after a camera change. Looking around and zooming leave movement controls aligned with the screen.
+- Keep the bridge bell available in Orbit and Selfie when a distant ice chime lines up with the traveller. Direct taps still select the visible object.
+
 ## Camera and interaction fix · 23 December 2026
 
 - The traveller’s position now determines reach in every walking view. Tap a visible object or use the labelled action and E. Specific doors and smaller targets take priority over broad entrance areas.

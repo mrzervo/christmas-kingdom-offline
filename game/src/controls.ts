@@ -25,13 +25,19 @@ export class Feet {
       .add(this.stick)
       .clampLength(0, 1)
       .multiplyScalar(3.05)
-    const a =
-        this.yaw +
-        (g.player.allowed(g) && g.player.view >= 2 ? g.player.spin + (g.player.view === 3 ? Math.PI : 0) : 0),
+    const freeLook = g.player.view >= 2 && g.player.allowed(g)
+    const a = this.yaw + (freeLook ? g.player.spin + (g.player.view === 3 ? Math.PI : 0) : 0),
       c = Math.cos(a),
       s = Math.sin(a)
     v.set(c * v.x + s * v.y, -s * v.x + c * v.y)
     this.velocity.lerp(v, 1 - Math.exp(-dt * 11))
+    if (dt > 0 && freeLook && g.player.view === 2 && this.velocity.length() > 0.09) {
+      // Orbit turns the traveller with the walk. Keep yaw + spin unchanged so
+      // the camera and the next movement input retain their world direction.
+      const facing = Math.atan2(-this.velocity.x, -this.velocity.y)
+      g.player.spin += this.yaw - facing
+      this.yaw = facing
+    }
     const p = this.eye,
       x0 = p.x,
       z0 = p.z

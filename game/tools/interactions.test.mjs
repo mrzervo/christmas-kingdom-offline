@@ -235,3 +235,72 @@ test('rotating and zooming a personal lens preserves the bell prompt and project
     }
   }
 })
+
+test('turning in Orbit and walking onto the bridge updates the action without rotating the camera', () => {
+  for (const webgl of [true, false]) {
+    const aspect = webgl ? 375 / 640 : 844 / 390
+    const { g, c, interact, tap } = setup(aspect, webgl)
+    const f = g.feet
+    // Before the turn the traveller was looking towards the last ice chime.
+    const towardBell = -0.42
+    f.eye.set(10.38 + 3.05 * Math.sin(towardBell), 1.65, -2.63 + 3.05 * Math.cos(towardBell))
+    f.yaw = 2.56
+    f.pitch = -0.08
+    g.player.switch(g, 2)
+    g.player.drag((f.yaw - towardBell) / 1.75, 0)
+    g.step(0, c, aspect)
+    const heading = c.getWorldDirection(V())
+    if (webgl) f.stick.set(0, -1)
+    else f.keys.add('KeyW')
+    for (let i = 0; i < 60; i++) g.step(1 / 60, c, aspect)
+    f.keys.clear()
+    f.stick.set(0, 0)
+    for (let i = 0; i < 40; i++) g.step(1 / 60, c, aspect)
+    assert.ok(Math.abs(f.eye.z + 2.63) < 0.01)
+    assert.ok(Math.abs(f.eye.x - 10.38) < 0.01)
+    assert.ok(c.getWorldDirection(V()).distanceTo(heading) < 0.001)
+    assert.ok(Math.cos(f.yaw - towardBell) > 0.999)
+    assert.ok(Math.cos(f.yaw + Math.PI - g.player.heading) > 0.999)
+    assert.equal(tap(webgl ? V(11.3, 2.8, -4.8) : bell), 'Ring the bell')
+    assert.equal(g.hint, 'Ring the bell')
+    const chimesBefore = [...g.fx.struck]
+    assert.equal(interact(), g.hint)
+    assert.equal(g.fx.swingAt, g.time)
+    assert.deepEqual([...g.fx.struck], chimesBefore)
+    g.player.drag(Math.PI / 1.75, 0)
+    g.player.magnify(2)
+    g.step(0, c, aspect)
+    assert.equal(g.hint, 'Ring the bell')
+    for (const mode of [3, 1, 0]) {
+      g.player.switch(g, mode)
+      g.step(0, c, aspect)
+      assert.equal(g.hint, 'Ring the bell', views[mode])
+      assert.equal(interact(false), g.hint)
+    }
+  }
+})
+
+test('in Orbit and Selfie a distant chime cannot take the bridge action when looking back', () => {
+  for (const webgl of [true, false]) {
+    const { g, view, tap, interact } = setup(375 / 640, webgl)
+    g.visit.go('bridge')
+    const target = webgl ? V(11.3, 2.8, -4.8) : bell
+    for (let i = 0; i < 36; i++) {
+      const yaw = i * Math.PI / 18
+      g.feet.yaw = yaw
+      g.feet.pitch = -0.08
+      for (const mode of [2, 3]) {
+        view(mode, -yaw - (mode === 3 ? Math.PI : 0))
+        assert.equal(g.hint, 'Ring the bell')
+        assert.equal(interact(false), g.hint)
+        assert.equal(tap(target), g.hint)
+      }
+    }
+    // Deliberate aim in Follow must still reach that chime.
+    g.feet.yaw = 2.56
+    view(1)
+    assert.equal(g.hint, 'Play ice chime')
+    assert.equal(interact(), g.hint)
+    assert.equal(g.fx.struck[7], g.time)
+  }
+})

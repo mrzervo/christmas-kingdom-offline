@@ -22,6 +22,7 @@ export class WalkAim {
   eye: Vector3
   key: boolean
   private assist: boolean
+  private freeLook: boolean
   private score = Infinity
   private target?: Target
   private offset = V()
@@ -32,6 +33,7 @@ export class WalkAim {
     this.eye = g.feet.eye
     this.key = key
     this.assist = key && !!g.player.view
+    this.freeLook = key && g.player.view >= 2
     if (this.assist) {
       const { yaw, pitch } = g.feet
       const horizontal = Math.cos(pitch)
@@ -54,8 +56,13 @@ export class WalkAim {
     const direct = depth > 0 && miss <= t.radius + (this.key ? t.padding || 0 : 0)
     // Only an explicit action may fall back to a nearby object. A tap on
     // empty snow must still throw a snowball, even right next to the bell.
-    if (!direct && !(this.assist && t.nearby && d <= t.nearby)) return
-    const score = direct ? miss + d * 0.012 + (t.bias || 0) : 5 + d + miss * 0.1
+    const nearby = this.assist && t.nearby !== undefined && d <= t.nearby
+    if (!direct && !nearby) return
+    // Orbit and Selfie can look in a different direction from the body.
+    // Prefer precise aim within reach of a target’s edge. Farther targets
+    // compete by distance so they cannot override a much closer prompt.
+    const aimed = direct && (!this.freeLook || t.nearby === undefined || d - t.radius <= t.nearby)
+    const score = aimed ? miss + d * 0.012 + (t.bias || 0) : 5 + d + miss * 0.1
     if (score >= this.score || blocked(this.eye, p, t.ignore)) return
     if (!this.key && !ray.origin.equals(this.eye) && blocked(ray.origin, p, t.ignore)) return
     this.target = t
