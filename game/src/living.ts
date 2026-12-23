@@ -601,7 +601,7 @@ export function living(g: Game, d: PuppetStage) {
     for (let n = 0; n < 13; n++)
       bulb(tower, tones[i], 0.83 * sin(n * 2.39), n * 0.77, 0.83 * cos(n * 2.39), 0.105 + n * 0.011)
     tick.push((t) => {
-      const w = k.fragments.has(sparks[i]) || k.ending ? districtLight(g.eve.scene, i) : 0
+      const w = k.hasLight(sparks[i]) || k.ending ? districtLight(g.eve.scene, i) : 0
       tower.scale.setScalar(0.001 + w)
       tower.rotation.y = 0.73 * t
     })

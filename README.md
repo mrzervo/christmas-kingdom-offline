@@ -10,6 +10,10 @@ Take a sleigh ride through a snow globe, step off to explore the village and ope
 
 **[Build the game](game/README.md)** · [Agent instructions](AGENTS.md) · [Release notes](CHANGELOG.md) · [Security](SECURITY.md)
 
+## At the Grand Tree
+
+The seven lights rise with the music before the star shines. Choose **Replay the magic** from the final letter to watch again. In free play, move or look around to take back the camera. Choose **Continue playing** to return to the village.
+
 ## Start playing
 
 1. Use **Code → Download ZIP** on this page. On mobile, try the desktop version of GitHub if the Code menu is hidden.

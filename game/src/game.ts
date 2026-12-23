@@ -2,6 +2,7 @@ import { Delivery, mailFlight } from './delivery.ts'
 import { PerspectiveCamera, Vector2 } from 'three'
 import { V, clamp, blocked, windAt, flightAt, smooth } from './layout.ts'
 import { parse, type Wish } from './url.ts'
+import { finaleAge } from './finale.ts'
 import { VillageAudio } from './audio.ts'
 import { Actions } from './interactions.ts'
 import { Feet } from './controls.ts'
@@ -89,7 +90,7 @@ export class Game {
   quality = 1
   retryLoad?: () => void
   ready = 0
-  mix = [0.62, 0.57, 0.83]
+  mix = [0.75, 0.12, 0.4]
   active = false
   resetClock = false
   lastLook = -8
@@ -204,6 +205,7 @@ export class Game {
     this.notify()
   }
   sound(song = this.sceneSong) {
+    this.audio.stage(this.mode === 'globe', finaleAge(this), this.frozen)
     if (!this.muted) {
       this.audio.unlock(song)
       this.active = true
@@ -239,6 +241,7 @@ export class Game {
     }
     this.passport.restore(this)
     this.mode = mode === 'kingdom' ? 'tour' : mode
+    this.audio.stage(false, 100, false)
     this.look.set(0, 0)
     this.lastLook = -8
     this.trip = 0
@@ -260,6 +263,7 @@ export class Game {
     this.visit.reset()
     this.focus()
     this.mode = 'globe'
+    this.audio.stage(true, 100, false)
     this.globeTheme = 'winter'
     this.recordChange++
     if (this.active) void this.audio.selectRecording(this.recordingSrc, false)
@@ -291,6 +295,7 @@ export class Game {
         void this.recording(true, true)
       this.audio.cue('phrase')
     }
+    this.audio.stage(this.mode === 'globe', 100, true)
     this.audio.letter(true)
     this.notify()
   }
@@ -331,6 +336,7 @@ export class Game {
       this.notify()
     }
     if (this.frozen) dt = 0
+    if (this.active) this.audio.stage(this.mode === 'globe', finaleAge(this), this.frozen)
     this.audio.hold(this.paused || this.panel === 'map')
     this.age += dt
     this.time += dt

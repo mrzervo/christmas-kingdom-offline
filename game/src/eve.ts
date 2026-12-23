@@ -1,3 +1,4 @@
+import { lights } from './finale.ts'
 import { V, places, clamp, smooth } from './layout.ts'
 import { sparks, site, type Place } from './kingdom.ts'
 import type { Game } from './game.ts'
@@ -14,8 +15,9 @@ export const stampNames = ['star', 'fir tree', 'snowflake', 'heart']
 export const hatArc = (phase: number) => clamp(((phase % 10) - 3.5) / 3.8)
 export function procession(g: Game) {
   if (g.kingdom.ending) return 26
+  if (g.mode === 'walk' && g.explore.ending) return 11 + Math.max(0, g.time - g.fx.finale)
   const trip = g.mode === 'tour' ? g.trip : g.santa.saved?.time
-  if (g.kingdom.full && trip !== undefined && trip >= 155) return trip - 155
+  if ((g.kingdom.full || g.mode === 'tour') && trip !== undefined && trip >= 155) return trip - 155
   return g.fx.lit ? Math.max(0, g.time - g.fx.finale) + 11 : -1
 }
 export const districtLight = (t: number, i: number) => smooth((t - 0.3 - 1.23 * i) / 1.19)
@@ -28,7 +30,9 @@ export class Eve {
   keepsakeFriends = false
   finalSeal = -1
   litAt = new Float64Array(places.length).fill(-1000)
+  // Lit districts stay earned while their rendered brightness falls for the countdown.
   windows = new Float32Array(places.length)
+  windowGlow = new Float32Array(places.length)
   candles = new Float32Array(places.length)
   scene = -1
   unlocked = 0
@@ -58,6 +62,8 @@ export class Eve {
       where = k.selected ? k.id : null
     const finale = procession(g)
     this.scene = finale
+    const cue = lights(g)
+    const windowLight = 1 - cue.dusk * 0.76 + cue.bloom * 0.8
     if (where === 'sled' && k.sled >= 0.36 && !this.hatHome) this.hatLost = true
     if (finale >= 8.8 && this.hatLost) this.hatHome = true
     for (let i = 0; i < places.length; i++) {
@@ -68,11 +74,12 @@ export class Eve {
       this.windows[i] =
         delivered +
         0.095 * this.candles[i] +
-        (k.ending || k.fragments.has(sparks[sector]) ? districtLight(finale, sector) : 0)
+        (k.ending || k.hasLight(sparks[sector]) ? districtLight(finale, sector) : 0)
+      this.windowGlow[i] = this.windows[i] * windowLight
     }
     if (!dt || g.mode === 'globe') return
     for (let i = 0; i < 7; i++) {
-      if (finale < 0.3 + i * 1.23 || this.unlocked & (1 << i) || !k.fragments.has(sparks[i])) continue
+      if (finale < 0.3 + i * 1.23 || this.unlocked & (1 << i) || !k.hasLight(sparks[i])) continue
       this.unlocked |= 1 << i
       if (finale < 1.37 + i * 1.23)
         g.audio.cue('district', eye.clone().add(V((i % 2 ? 1 : -1) * 1.5, 0.8, -0.31)), i)

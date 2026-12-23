@@ -55,17 +55,18 @@ function script() {
   return (samples = out)
 }
 // A pair of independent flight paths, measured in metres from the plaza.
-// The team faces local +Z. Its second pass is above the lettering.
+// The team faces local +Z. The second pass flies in front of the star,
+// leaving the world-space lettering above Santa's hat.
 export function sleighArc(t: number) {
   const high = t >= 8.18
   const u = high ? (t - 8.18) / 3.81 : (t - 3.64) / 4.54
   if (u < 0 || u > 1) return null
   const sign = high ? 1 : -1
-  const x = sign * (u - 0.56) * (high ? 52 : 40)
-  const y = (high ? 9.74 : 14.85) + 1.03 * Math.sin(tau * u + 1.1) + 0.62 * u
+  const x = sign * (u - (high ? 0.52 : 0.56)) * 40
+  const y = (high ? 10.34 : 14.85) + 1.03 * Math.sin(tau * u + 1.1) + 0.62 * u
   const z = (high ? -1.5 : -0.8) + 1.37 * Math.sin(Math.PI * u)
   const yaw = (sign * Math.PI) / 2 - sign * 0.13 * Math.cos(Math.PI * u)
-  return { x, y, z, u, yaw, pitch: -0.147 * Math.cos(tau * u + 1.1), scale: high ? 0.88 : 0.94 }
+  return { x, y, z, u, yaw, pitch: -0.147 * Math.cos(tau * u + 1.1), scale: high ? 0.75 : 0.94 }
 }
 // Sample the dedication once. Only coordinates are retained, never an overlay.
 // This last volley is brief, so keep a long dedication for the written letter.
@@ -99,7 +100,8 @@ type Emit = (x: number, y: number, z: number, size: number, strength: number, co
 // A field of gold shells climbs out of the belfry. Bursts fan out along
 // two curved rows, then stream down under gravity. No camera or screen inputs.
 export function burstScript(t: number, reduced: boolean, emit: Emit, recipient = '') {
-  const name = recipient.trim()
+  const fullName = recipient.trim()
+  const name = Array.from(fullName).length > 19 ? fullName.split(/\s+/)[0] : fullName
   const personal = name && Array.from(name).length <= 19 ? name : ''
   if (t < 4.7 || t >= 12) return
   const dots = script()
@@ -153,6 +155,14 @@ export function burstScript(t: number, reduced: boolean, emit: Emit, recipient =
       )
     }
   }
+  if (!reduced && t > 9.6) {
+    const age = t - 9.6
+    const fade = smooth(age / 0.9) * (1 - smooth((age - 1.58) / 0.82))
+    for (let i = 0; i < 64; i++) {
+      emit(11 * Math.sin(73 * i) + 0.23 * age, 5 + (i * 17.39) % 14 - age * (1 + i % 3),
+        -1 + 2 * Math.cos(7 * i), 0.22 + (i % 4) * 0.06, 0.57 * fade, 0)
+    }
+  }
   if (!reduced)
     for (let n = 0; n < 8; n++) {
       const a = t - 5.17 - n * 0.79
@@ -194,7 +204,9 @@ export function fireLetters(root: T.Group, g: Game) {
     vertexShader: `attribute vec4 light; varying vec3 energy;uniform float res;
  void main(){energy=light.rgb; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(light.a*res*.5*projectionMatrix[1][1]/max(.01,gl_Position.w),2.6,80.);}`,
     fragmentShader: `varying vec3 energy;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);
- gl_FragColor=vec4(energy*(exp(-r*139.)*1.24+exp(-r*18.)*.094),1.);}`,
+ float glow=exp(-r*139.)*1.24+exp(-r*18.)*.094;
+ if(glow<.002)discard;
+ gl_FragColor=vec4(energy*1.34,glow/1.34);}`,
   })
   const pts = new T.Points(geo, material)
   pts.name = 'Merry Christmas · golden willow fireworks'

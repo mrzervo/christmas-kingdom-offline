@@ -158,6 +158,16 @@ export class Kingdom {
   fragments = new Set<Spark>()
   sparkAt = -100
   lastSpark: Spark = 'Kindness'
+  // Walking progress survives re-entry. Santa can lend his seven lights
+  // during the assisted ending without awarding unearned stars.
+  hasLight(s: Spark) {
+    const g = this.g
+    // A visitor may have skipped stops before replaying the finale.
+    if (g.mode === 'tour' && g.trip >= 162.8) return true
+    if (g.mode === 'walk' && (g.explore.ending || g.fx.lit))
+      return g.explore.skip || g.explore.earned.has(s) || this.fragments.has(s)
+    return this.fragments.has(s)
+  }
   collect(s: Spark) {
     this.g.explore.earn(s)
     if (this.fragments.has(s)) return

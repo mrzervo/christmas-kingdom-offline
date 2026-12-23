@@ -4,6 +4,7 @@ Send a little magic to someone you love.|给心爱的人送去一点魔法。|�
 Send a little magic of your own|也送出你的圣诞心意|あなたも魔法を贈ろう|나만의 작은 마법 보내기
 Give someone their own Christmas adventure|送给亲友一场专属的圣诞冒险|大切な人に聖夜の冒険を贈る|소중한 사람에게 크리스마스 모험 선물하기
 Internet required|需要联网|要インターネット接続|인터넷 연결 필요
+Replay the magic|重温点灯时刻|点灯式をもう一度|마법 다시 보기
 Snow globe|水晶球|スノードーム|스노 글로브
 Tap to bring the magic to life|轻触开启音乐|タップして音楽を再生|탭하여 음악 재생
 Little Worlds — A Winter Night|Little Worlds — 冬夜|Little Worlds — 冬の夜|Little Worlds — 겨울밤

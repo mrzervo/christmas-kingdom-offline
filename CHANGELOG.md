@@ -1,5 +1,11 @@
 # Release notes
 
+## Seven lights at the Grand Tree · 23 December 2026
+
+- Watch the seven lights climb the tree in time with the music. Replay the magic from the final letter without resetting your journey.
+- The original tour keeps its camera route, timing and transitions. In free play the tree comes into view from all four camera modes. Move or look around to take control.
+- The music box plays on its own at the globe. The village opens with quieter wind and fires, less echo and a new mix of 75% music, 12% ambience and 40% effects. Adjust the three levels in Settings.
+
 ## Music box and Christmas letters · 23 December 2026
 
 - Hear Little Worlds — A Winter Night at the snow globe. Tap the music prompt if your browser needs a gesture. The village opens with Carol of the Bells by default. You can choose another theme in Settings.

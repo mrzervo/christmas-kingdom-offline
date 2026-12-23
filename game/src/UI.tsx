@@ -382,6 +382,7 @@ export default function UI({ g, c }: { g: Game; c: PerspectiveCamera }) {
       }}
       className={[
         g.explore.framing ? 'skyWatch' : '',
+        g.mode === 'tour' && !g.reading && g.trip >= 162.8 ? 'treeMoment' : '',
         g.explore.returning ? 'reframing' : '',
         g.explore.room ? 'indoors' : '',
         globe ? 'home' : ride ? 'riding' : 'walking',

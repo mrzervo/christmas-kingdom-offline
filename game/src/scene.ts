@@ -4,6 +4,7 @@ import { handwork } from './handArt.ts'
 import { playfield } from './playfield.ts'
 import { visitor } from './visitor.ts'
 import { snowInGlass } from './glass.ts'
+import { lights } from './finale.ts'
 import { fireLetters } from './celebration.ts'
 import { mobileScenery } from './mobile.ts'
 import { makeAir } from './air.ts'
@@ -306,7 +307,15 @@ export function buildWorld(game: Game) {
     u.energy.value = game.energy
     u.treble.value = game.treble
     u.bass.value = game.bass
-    u.rise.value = f * 3.68
+    const cue = lights(game)
+    u.rise.value = cue.rise
+    u.dusk.value = cue.dusk
+    u.radiance.value = cue.bloom
+    u.skyLift.value = cue.sky
+    u.ringRadius.value = cue.wave
+    key.intensity = 1.36 - cue.dusk * 0.96 + cue.bloom * 0.7
+    skyLight.intensity = 1.02 - cue.dusk * 0.52 + cue.sky * 0.22
+    rim.intensity = 1.38 - cue.dusk * 0.48 + cue.sky * 0.36
     u.glow.value = glow
     u.gust.value = Math.exp(-Math.pow((t - a.gust - 0.51) * 1.82, 2))
     u.burst.value.setRGB(fire.x, fire.y, fire.z)
@@ -316,7 +325,7 @@ export function buildWorld(game: Game) {
     const wind = game.wind,
       open = t - a.door
     const door = smooth(open / 0.5) * smooth((3.46 - open) / 0.68)
-    houses.update(t, door, wind, game.eve.windows, game.treble, game.eve.candles)
+    houses.update(t, door, wind, game.eve.windowGlow, game.treble, game.eve.candles)
     front.intensity = 13 + door * 32
     cast.update(t, c.position, smooth((f - 2.5) / 1.5) * smooth((12 - f) / 3), game.flight, false, false, c)
     const ageSpark = t - game.kingdom.sparkAt
@@ -350,8 +359,8 @@ export function buildWorld(game: Game) {
           0.31,
         )
     }
-    if (f >= 0 && f < 4.88 && dt > 0) {
-      for (let j = 0; j < game.kingdom.fragments.size; j++) {
+    if (f >= 0 && f < 4.88 && dt > 0 && !game.reduced) {
+      for (let j = 0; j < (cue.age < 12 ? 7 : game.kingdom.fragments.size); j++) {
         const phase = (j * tau) / 7 + 2.7 * f
         const radius = 4.35 * (1 - smooth(f / 4.88))
         a.emit(
@@ -380,8 +389,10 @@ export function buildWorld(game: Game) {
     }
     const flash = Math.exp(-((t - a.glint - 0.53) ** 2) * 9)
     trees.face.emissive.setRGB(0.08 + glow * 4 + flash * 2, 0.024 + glow * 2.1 + flash, 0.006 + glow * 0.4)
-    halo.material.opacity = 0.74 * glow + 0.63 * flash
+    halo.scale.setScalar(6.7 + cue.bloom * 4.6)
+    halo.material.opacity = Math.min(1, 0.74 * glow + 0.63 * flash + 0.32 * cue.bloom)
     gold.intensity = 7 + glow * 52 + fire.length() * 13 + (f >= 0 && f < 4 ? 10 * f : 0)
+      + 68 * cue.bloom + 10 * cue.pulse + 16 * cue.sky
     gold.position.y = glow ? 5 : clamp(f * 2.86, 1.6, 12)
     decor.swing.rotation.z =
       0.06 * Math.sin(2.3 * t) +

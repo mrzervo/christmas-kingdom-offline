@@ -111,6 +111,7 @@ export class Actions {
           g.explore.quest(true)
           return
         }
+        g.focus()
         g.explore.framing = !g.round
         g.explore.ending = true
         g.notify()
@@ -264,7 +265,7 @@ export class Actions {
     if (f >= 4 && f - dt < 4) {
       this.lit = true
       g.audio.cue('resolve', star)
-      this.burst(star, 100, 1.55, 1)
+      if (!g.reduced) this.burst(star, 100, 1.55, 1)
     }
     if (f >= 4.28 && f - dt < 4.28) g.audio.cue('flypast', V(5, 14, -8))
     if (f >= 6.75 && f - dt < 6.75) g.audio.cue('distantChime', V(-3, 15, -9))
@@ -274,15 +275,16 @@ export class Actions {
     for (let i = 0; i < 3; i++) {
       const s = 5.82 + i * 1.33,
         p = V([-6.85, 6.9, 0.3][i], 19 + i * 2.4, -12.65)
-      if (f > s - 0.9 && f < s) {
+      if (!g.reduced && f > s - 0.9 && f < s) {
         p.y -= 14 * (s - f)
         this.burst(p, 4, 0.5, 1)
       }
       if (f >= s && f - dt < s) {
+        g.audio.cue('boom', p)
+        if (g.reduced) continue
         this.burst(p, 195, 4.1, 3 + i, 1.35)
         if (g.mode === 'walk' && g.passport.count >= 24)
           for (const side of [-1, 1]) this.burst(V(side * 11, 17 + i * 2, -6), 88, 3.2, 1, 1.08)
-        g.audio.cue('boom', p)
         for (let j = 0; j < 18; j++) this.emit(p, V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5), 4, 0.32, 6, -0.21)
       }
     }

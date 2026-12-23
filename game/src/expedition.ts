@@ -57,7 +57,7 @@ export class Expedition {
   frame(c: PerspectiveCamera) {
     const g = this.g
     if (g.mode !== 'walk' || !this.ending || !this.framing || g.round || g.visit.active || this.room) return
-    if (g.feet.velocity.lengthSq() > 0.025 || g.player.view) {
+    if (g.feet.velocity.lengthSq() > 0.025) {
       this.framing = false
       g.notify()
       return
@@ -71,6 +71,11 @@ export class Expedition {
     c.lookAt(0, 9.2 + v * 7.32, -3)
     c.quaternion.slerp(q, 1 - u)
     c.position.lerp(p, 1 - u)
+    // This is a temporary framing pass over the player's existing lens.
+    // Never write to the orbit, zoom, pose, or the tour camera.
+    const fit = Math.min(94, Math.max(54, 2 * Math.atan(0.37 / c.aspect) * 180 / Math.PI))
+    c.fov += (fit - c.fov) * u
+    c.updateProjectionMatrix()
     c.updateMatrixWorld()
   }
   isLit = false
@@ -258,6 +263,14 @@ export class Expedition {
       g.kingdom.ending = true
       g.kingdom.keepsake = keep
       g.fx.lit = true
+    } else if (g.mode === 'walk') {
+      // Resume in the same place and lens, even when on a detour from Santa.
+      g.focus()
+      this.clear()
+      g.paused = false
+      g.fx.lit = true
+      g.fx.finale = g.time - 22
+      this.announce('Santa · I’ll keep the lights on for you.')
     } else {
       closeGame(g)
       g.focus()

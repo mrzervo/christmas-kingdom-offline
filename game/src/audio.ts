@@ -1,4 +1,5 @@
 import { ringBox } from './winterBox.ts'
+import { FinaleMusic } from './winterSound.ts'
 import { Vector3, type Camera } from 'three'
 import { motif, pitch, scores, type Note, type Song } from './score.ts'
 
@@ -226,12 +227,12 @@ const locations: Record<Place, [Vector3, number]> = {
 }
 
 function impulse(ctx: AudioContext) {
-  const ir = ctx.createBuffer(2, Math.round(ctx.sampleRate * 2.45), ctx.sampleRate)
+  const ir = ctx.createBuffer(2, Math.round(ctx.sampleRate * 1.2), ctx.sampleRate)
   for (let c = 0; c < 2; c++) {
     const data = ir.getChannelData(c)
     for (let i = 0; i < data.length; i++) {
       const t = i / ctx.sampleRate
-      if (t > 0.021) data[i] = rand(-1, 1) * Math.exp(-2.95 * t) * Math.min(1, (t - 0.021) * 64)
+      if (t > 0.021) data[i] = rand(-1, 1) * Math.exp(-5.65 * t) * Math.min(1, (t - 0.021) * 64)
     }
     for (const t of [0.042, 0.068, 0.113, 0.194])
       data[Math.floor((t + c * 0.002) * ctx.sampleRate)] += 4 * Math.exp(-3 * t)
@@ -248,6 +249,7 @@ export class VillageAudio {
   private ctx?: AudioContext
   private synth!: Synth
   private master!: GainNode
+  private reflections!: GainNode
   private music!: GainNode
   private duck!: GainNode
   private ensemble!: GainNode
@@ -280,6 +282,21 @@ export class VillageAudio {
   private recordMix?: GainNode
   private recordSource?: MediaElementAudioSourceNode
   playingRecord = false
+  private score = new FinaleMusic()
+  stage(globe: boolean, age: number, paused: boolean) {
+    if (this.globe !== globe) {
+      this.globe = globe
+      this.applyMix()
+    }
+    if (!this.ctx || this.disposed) return
+    if (age < -3.201 || age >= 12 || paused || this.reading || this.playingRecord ||
+        this.away || this.previewing || this.muted || !this.levels[0]) {
+      this.score.stop(this.duck)
+      return
+    }
+    const key = scores[this.key()]
+    this.score.play(age, this.analyser, this.duck, this.synth, degree => hz(pitch(key, degree)))
+  }
   private held = false
   hold(pause: boolean) {
     if (this.held === pause) return
@@ -368,7 +385,8 @@ export class VillageAudio {
   private analyser!: AnalyserNode
   private spectrum = new Uint8Array(1024)
   private easeHigh = 0
-  private levels = [0.72, 0.72, 0.86]
+  private globe = false
+  private levels = [0.75, 0.12, 0.4]
   private muted = false
   private away = false
   private reading = false
@@ -463,9 +481,10 @@ export class VillageAudio {
       this.ensemble = gain(ctx, this.duck)
       const hall = ctx.createConvolver()
       hall.buffer = impulse(ctx)
-      this.wet = gain(ctx, compressor, 0.125)
+      this.wet = gain(ctx, compressor, 0.11)
       hall.connect(this.wet)
-      this.music.connect(gain(ctx, hall, 0.46))
+      this.reflections = gain(ctx, hall, 0.44)
+      this.music.connect(this.reflections)
       this.ambience.connect(gain(ctx, hall, 0.58))
       this.effects.connect(hall)
       for (const place of Object.keys(locations) as Place[]) {
@@ -491,6 +510,8 @@ export class VillageAudio {
   }
   setSong(song: Song) {
     this.desired = Object.hasOwn(scores, song) ? song : 'carol'
+    if (this.ctx && !this.disposed) target(this.reflections.gain,
+      this.desired === 'winter' ? 0 : 0.44, this.ctx.currentTime)
   }
   setMix(music: number, ambience: number, effects: number, muted: boolean) {
     this.levels = [clamp(music), clamp(ambience), clamp(effects)]
@@ -500,8 +521,9 @@ export class VillageAudio {
   private applyMix() {
     if (!this.ctx || this.disposed) return
     const t = this.ctx.currentTime
+    if (this.desired === 'winter') this.reflections.gain.value = 0
     target(this.music.gain, this.levels[0], t)
-    target(this.ambience.gain, this.levels[1] * (this.reading ? 0.27 : 1), t, 0.18)
+    target(this.ambience.gain, this.globe ? 0 : this.levels[1] * (this.reading ? 0.27 : 1), t, 0.18)
     target(this.effects.gain, this.levels[2], t)
     target(this.master.gain, this.muted || this.away || this.previewing ? 0 : 0.91, t, 0.033)
   }
@@ -651,7 +673,7 @@ export class VillageAudio {
       spot.pan.disconnect()
       this.spots.delete(spot)
     }
-    if (!this.muted && this.levels[1] > 0) this.environment(now + 0.032)
+    if (!this.globe && !this.muted && this.levels[1] > 0) this.environment(now + 0.032)
   }
   private emitter(out: AudioNode, p: Vector3, distance: number, expires: number, detailed = false) {
     const ctx = this.ctx!
@@ -717,21 +739,21 @@ export class VillageAudio {
       return true
     }
     if (due('wind', 2.1, 2.55))
-      synth.air(this.ambience, t, rand(280, 430), 3.3, 0.028, 0.84, 0.91, 0.55, rand(190, 450))
+      synth.air(this.ambience, t, rand(280, 430), 3.3, 0.011, 0.84, 0.91, 0.55, rand(190, 450))
     for (const fire of ['bakery', 'stove'] as const) {
       const out = p[fire].input
-      if (due(fire, 0.14, 0.68)) {
-        synth.air(out, t, rand(900, 4400), rand(0.047, 0.22), rand(0.018, 0.062), 0.91, 0.002)
+      if (due(fire, 0.5, 1.4)) {
+        synth.air(out, t, rand(740, 2400), rand(0.073, 0.22), rand(0.011, 0.027), 0.91, 0.012)
         if (Math.random() < 0.6) synth.tone(out, t, rand(240, 460), 0.089, 0.031, 'triangle', 0.002, 0, 80)
       }
-      if (due(fire + '-bed', 1.4, 1.68)) synth.air(out, t, 440, 2.2, 0.054, 0.72, 0.54, 0.59, 790)
+      if (due(fire + '-bed', 1.4, 1.68)) synth.air(out, t, 440, 2.2, 0.019, 0.72, 0.54, 0.59, 790)
     }
     if (due('market', 0.31, 0.91)) this.mumble(p.market.input, t, rand(0.025, 0.046))
     if (due('ice', 0.83, 2.61)) {
-      synth.air(p.skates.input, t, 1800, 0.71, 0.06, 2.1, 0.19, 0.43, 5270)
+      synth.air(p.skates.input, t, 1800, 0.71, 0.026, 2.1, 0.19, 0.43, 5270)
       synth.air(p.skates.input, t + 0.21, 880, 0.3, 0.028, 1.2, 0.015)
     }
-    if (due('trickle', 1.57, 2.04)) synth.air(p.fountain.input, t, 2790, 2.49, 0.025, 0.56, 0.61, 0.64, 4760)
+    if (due('trickle', 1.57, 2.04)) synth.air(p.fountain.input, t, 2190, 2.49, 0.014, 0.56, 0.61, 0.64, 4760)
     const key = scores[this.key()]
     if (due('drop', 0.46, 1.34)) {
       const f = hz(pitch(key, Math.random() > 0.5 ? motif[0] : motif[1]))
@@ -749,6 +771,10 @@ export class VillageAudio {
 
   cue(name: string, position?: Vector3, index = 0) {
     if (!this.ctx || this.away || this.disposed || this.muted) return
+    if (name === 'hearth') {
+      if (this.globe || !this.levels[1] || (this.next.hearth ?? 0) > this.ctx.currentTime) return
+      this.next.hearth = this.ctx.currentTime + 1.52
+    }
     this.calls[name] = (this.calls[name] ?? 0) + 1
     const t = this.ctx.currentTime + 0.012
     const s = this.synth
@@ -781,6 +807,7 @@ export class VillageAudio {
       out = spot.input
     }
     if (
+      !this.score.active &&
       ['bell', 'phrase', 'bridge', 'chime', 'resolve', 'fanfare', 'lever', 'sip'].includes(name) &&
       (!point || large || name === 'bell' || this.eye.distanceTo(point) < 10)
     ) {
@@ -931,10 +958,10 @@ export class VillageAudio {
         break
       case 'hearth': {
         const base = this.ambience
-        s.air(base, t, rand(330, 580), 0.86, 0.038, 0.84, 0.11, 0.59, 730)
+        s.air(base, t, rand(330, 580), 0.86, 0.017, 0.84, 0.11, 0.59, 730)
         if (Math.random() < 0.8)
-          s.air(base, t, rand(1570, 6280), rand(0.042, 0.124), rand(0.03, 0.066), 0.81, 0.001)
-        if (Math.random() < 0.46) s.tone(base, t, rand(284, 472), 0.1, 0.04, 'triangle', 0.003, 0.01, 81)
+          s.air(base, t, rand(1190, 2300), rand(0.071, 0.14), rand(0.009, 0.022), 0.81, 0.014)
+        if (Math.random() < 0.46) s.tone(base, t, rand(284, 472), 0.1, 0.018, 'triangle', 0.012, 0.01, 81)
         break
       }
       case 'miniature':
@@ -942,15 +969,15 @@ export class VillageAudio {
         for (const degree of [4, 6]) s.tone(out, t, frequency(degree), 1.22, 0.023, 'sine', 0.23, 0.46)
         break
       case 'portal':
-        s.air(out, t, 210, 4.65, 0.215, 1.04, 2.59, 0.25, 3320)
-        s.air(out, t + 1.02, 2460, 3.81, 0.052, 0.91, 1.66, 0.36, 520)
-        s.tone(out, t + 0.37, frequency(0, -3), 3.9, 0.109, 'sine', 2, 0.26, frequency(0, -2))
+        s.air(out, t, 210, 4.65, 0.052, 1.04, 2.59, 0.25, 3320)
+        s.air(out, t + 1.02, 2460, 3.81, 0.017, 0.91, 1.66, 0.36, 520)
+        s.tone(out, t + 0.37, frequency(0, -3), 3.9, 0.066, 'sine', 2, 0.26, frequency(0, -2))
         for (let i = 0; i < 16; i++)
           s.bell(out, t + 0.21 * i, frequency([0, 2, 4, 7][i % 4], Math.floor(i / 6) - 1), 1.37, 0.042)
         break
       case 'gust':
-        s.air(out, t, 580, 1.75, 0.112, 0.63, 0.31, 0.53, 227)
-        s.air(out, t + 0.07, 3020, 1.28, 0.035, 0.77, 0.18, 0.27, 1480)
+        s.air(out, t, 580, 1.75, 0.034, 0.63, 0.31, 0.53, 227)
+        s.air(out, t + 0.07, 3020, 1.28, 0.012, 0.77, 0.18, 0.27, 1480)
         break
       case 'chime': {
         const f = frequency(Math.min(7, Math.max(0, Math.floor(index))))
@@ -1033,10 +1060,10 @@ export class VillageAudio {
         }
         break
       case 'boom':
-        s.air(out, t + 0.38, 152, 2.47, 0.39, 1.12, 0.012, 0, 46)
-        s.tone(out, t + 0.38, 85, 1.64, 0.144, 'sine', 0.015, 0, 36)
+        s.air(out, t + 0.38, 152, 2.47, 0.137, 1.12, 0.012, 0, 46)
+        s.tone(out, t + 0.38, 85, 1.64, 0.084, 'sine', 0.015, 0, 36)
         for (let i = 0; i < 17; i++)
-          s.air(out, t + rand(0.51, 1.66), rand(1060, 4810), rand(0.05, 0.19), rand(0.016, 0.055))
+          s.air(out, t + rand(0.51, 1.66), rand(1060, 4810), rand(0.05, 0.19), rand(0.009, 0.026))
         break
       case 'paper':
         for (let i = 0; i < 3; i++)
@@ -1120,7 +1147,7 @@ export class VillageAudio {
           )
         }
         const open = clamp((20 - this.eye.z) / 13)
-        target(this.wet.gain, 0.093 + 0.262 * open, now, 0.19)
+        target(this.wet.gain, 0.085 + 0.047 * open, now, 0.19)
       }
       if (ctx.state === 'running' && !this.muted && this.levels[0] > 0) {
         this.analyser.getByteFrequencyData(this.spectrum)
@@ -1146,6 +1173,7 @@ export class VillageAudio {
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    this.score.stop(this.duck)
     this.selection++
     this.recording?.pause()
     this.releaseLocalTrack()

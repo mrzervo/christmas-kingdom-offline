@@ -106,3 +106,43 @@
 }
 @media (prefers-reduced-motion:reduce) { .winterPost .sealedNote { animation: none } }
 .reduced .winterPost .sealedNote { animation: none }
+
+/* Keep the farewell below the flight and the handwritten dedication. */
+.treeMoment .santaWords {
+  top: auto;
+  bottom: calc(max(var(--bottom) + 6px, 4.3%) + 88px);
+  padding: 6px 12px;
+  font-size: clamp(.84rem, 2.2vw, 1rem);
+  text-align: center;
+  justify-content: center;
+  border: 0;
+  background: #06132fb0;
+  box-shadow: none;
+  text-shadow: 0 1px 4px #071630;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.treeMoment .santaWords :is(.speakerName, .santaFace) { display: none }
+.treeMoment.quietTour .santaWords { bottom: calc(max(var(--bottom) + 6px, 4.3%) + 54px) }
+.treeMoment.quietTour .santaButtons button.talk-access:not(:focus-visible) { opacity: .16 }
+.treeMoment .santaControls:before { display: none }
+.treeMoment.quietTour .santaButtons button.primary { opacity: .74; background: #06132fd9 }
+.treeMoment .tale { text-wrap: balance }
+.treeMoment .santaButtons button.primary:is(:hover,:focus-visible) { opacity: 1 }
+.postScene .deskTools .finalActions .replayLights { color: #ffe6af; border-color: #ffd38c75 }
+@media (max-height: 480px) {
+  .treeMoment .santaTrack { display: none }
+  .treeMoment .santaWords { bottom: calc(max(var(--bottom) + 6px, 4.3%) + 52px); font-size: .8rem; padding: 3px 8px }
+  .treeMoment.quietTour .santaWords { bottom: calc(max(var(--bottom) + 6px, 4.3%) + 48px) }
+  .postScene .deskTools .finalActions :is(button,a.winterPost) { min-height: 32px; font-size: .75rem; padding: 4px 8px }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .postScene .deskTools .finalActions:has(.replayLights) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%;
+  }
+  .postScene .finalActions:has(.replayLights) :is(.mailChoice, .winterPost) { grid-column: 1 / -1 }
+  .postScene .finalActions:has(.replayLights) .mailChoice {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+  }
+}

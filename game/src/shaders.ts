@@ -11,6 +11,10 @@ export function uniforms() {
     treble: { value: 0 },
     glow: { value: 0 },
     rise: { value: -10 },
+    dusk: { value: 0 },
+    radiance: { value: 0 },
+    skyLift: { value: 0 },
+    ringRadius: { value: -20 },
     gust: { value: 0 },
     storm: { value: 0 },
     hue: { value: 0 },
@@ -20,7 +24,7 @@ export function uniforms() {
   }
 }
 export type Uniforms = ReturnType<typeof uniforms>
-const header = `uniform float wave,clock,wind,inside,energy,bass,treble,glow,rise,gust,storm,hue;
+const header = `uniform float wave,clock,wind,inside,energy,bass,treble,glow,rise,gust,storm,hue,dusk,radiance,skyLift,ringRadius;
 uniform vec3 lanternPos,burst;
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -77,6 +81,9 @@ export function groundSnow(u: Uniforms) {
  col*=1.-prints*.32*(1.-smoothstep(.64,1.47,dot(stepUV,stepUV)));
  float breath=sin(clock*.85+0.45*xz.y+sin(xz.x*.63));
  col+=vec3(.022,.12,.128)*max(0.,breath)*(.2+energy*.56)*f;
+ col*=1.-dusk*.50;
+ float ring=1.-smoothstep(.12,2.45,abs(tree-ringRadius));
+ col+=vec3(1.,.50,.115)*(ring*.86+(.45*radiance+.15*skyLift)*exp(-tree*.06));
  col+=.17*burst;
  col*=.6+.4*smoothstep(0.,5.,tree);
  col=mix(col,vec3(.115,.263,.41),inside*smoothstep(12.,44.,distance(cameraPosition,world))*.53);
@@ -100,6 +107,7 @@ export function sky(u: Uniforms) {
  float veil=smoothstep(-.042,.016,h)*exp(-max(0.,h)*(7.7-k))*(1.-smoothstep(.57,.96,y));
  float detail=.47+.65*noise(vec2(x*73.+h*5.,k+t))+.31*noise(vec2(x*235.+h*10.,k));
  vec3 light=mix(vec3(.011,.63,.44),vec3(.233,.065,.57),clamp(k*.46+h*3.,0.,1.));
+ col+=vec3(.03,.25,.17)*veil*detail*skyLift*.6;
  col+=(hue<.5?light:hue<1.5?light.grb:light.brg)*veil*detail*(.28+.25*noise(vec2(x*5.,t)));
  }
  vec2 st=vec2(phi*53.,asin(clamp(y,-1.,1.))*55.);
@@ -136,6 +144,7 @@ export function sky(u: Uniforms) {
  col+=inside*(vec3(.64,.82,1.)*(.077+.85*fres)*line+
     vec3(1.,.501,.16)*(.127*room+.276*pow(max(0.,diamond),43.))+
     vec3(.21,.35,.54)*fres);
+ col*=1.-.37*dusk;
  col+=burst*.065;
  gl_FragColor=vec4(col,1.);`,
     { side: T.BackSide },
@@ -185,7 +194,7 @@ export function flakes(u: Uniforms, n = 4200) {
 vec4 eye=viewMatrix*vec4(p,1);float scale=(1.+storm*1.72)*(.018+s*.057)*(1.+(1.-inside)*1.26);
  eye.xy+=position.xy*scale;eye.x+=position.y*gust*.045;
  float lit=0.;for(int i=0;i<10;i++){vec3 d=p-vec3(lamps[i].x,2.5,lamps[i].y);lit+=1./(1.+dot(d,d));}
- tint=mix(vec3(.45,.66,.93),vec3(2.,1.05,.26),min(1.,lit*1.9));
+ tint=mix(vec3(.45,.66,.93),vec3(2.,1.05,.26),min(1.,lit*1.9+skyLift*(.36+s*.49)));
  gl_Position=projectionMatrix*eye;}`,
       fragmentShader:
         `varying vec3 tint;varying vec2 v;void main(){float r=length(v);gl_FragColor=vec4(tint,(1.-smoothstep(.14,.5,r))*.84);` +
@@ -223,7 +232,9 @@ export function lights(u: Uniforms, list: Bulb[]) {
  vec3 p=instanceMatrix[3].xyz;float r=instanceMatrix[0][0];float w=hash(p.xz);
  float spark=pow(max(0.,sin(clock*3.4+w*67.+p.y)),19.)*(.5+treble*3.);
  float phase=atan(p.z+3.,p.x)*.163+p.y*.4;
- float flash=tree*(1.-smoothstep(.02,1.25,abs(rise-p.y-.5*sin(phase*6.283))));
+ float front=rise-p.y-.48*sin(phase*6.283);
+ float flash=tree*(1.-smoothstep(.03,1.08,abs(front)));
+ float trailing=smoothstep(-.28,.35,front);
  p.x+=wind*.041*sin(p.y);
  vec4 m=viewMatrix*vec4(p,1.);
  float a=clamp(-m.z*.00046,0.,.054);
@@ -232,7 +243,12 @@ export function lights(u: Uniforms, list: Bulb[]) {
  float chase=pow(max(0.,cos(clock*2.5+length(p.xz)*.74+p.y*.51)),6.);
  float district=mod(floor((atan(p.x,p.z)+3.141593)*2.22817+.5),7.);
  float kindle=smoothstep(district*1.23+.3,district*1.23+1.49,wave)*(1.-tree);
- tint=instanceColor*(.9+spark+.55*tree*glow+flash*3.5+chase*(.22+treble*1.76)+kindle*.86);
+ // Ahead of the front only embers remain. Each light stays on behind it.
+ float dim=mix(.58,.94,tree);
+ float wake=1.-dusk*dim*(1.-tree*trailing);
+ float body=(.9+spark+chase*(.22+treble*1.76)+kindle*.86)*wake;
+ tint=instanceColor*(body+tree*(glow*(.53+.37*bass)+.45*trailing*dusk)+flash*5.6);
+ tint+=vec3(1.,.67,.20)*(flash*1.5+radiance*.63+skyLift*.14);
  gl_Position=projectionMatrix*m;}`,
     fragmentShader:
       `varying vec3 tint;varying vec2 v;

@@ -1,3 +1,4 @@
+import { replayLights } from './finale.ts'
 import { LetterLink } from './WinterWelcome.tsx'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
@@ -161,6 +162,7 @@ function Reader({ g, pages }: { g: Game; pages: Pages }) {
           </button>
         </nav>
         <div className="finalActions">
+          {g.finalRead && <button className="replayLights" onClick={() => replayLights(g)}>Replay the magic</button>}
           {g.finalRead ? (
             <div className="mailChoice">
               <button onClick={() => g.explore.finish(false)}>Continue playing</button>

@@ -1,7 +1,9 @@
+import { lights } from './finale.ts'
 import { poseAt } from './excursions.ts'
 import * as T from 'three'
 import { V, lamps, places, smooth, tau, clamp, seed } from './layout.ts'
 import { railPoint, sparks, site } from './kingdom.ts'
+import { glint } from './winterSound.ts'
 import { beacons, tones, districtLight } from './eve.ts'
 import type { Game } from './game.ts'
 
@@ -95,13 +97,15 @@ export function makeAir(root: T.Group, g: Game, map: T.Texture) {
     camera.getWorldDirection(view)
     const outdoors =
       !['belt', 'bakery', 'cottage', 'post', 'caves'].includes(stop || '') && v.active !== 'factory'
+    const cue = lights(g)
+    const lanterns = 1 - cue.dusk * 0.72 + cue.bloom * 0.8
     for (let i = 0; i < lampPositions.length; i++) {
       const pt = lampPositions[i]
-      light(pt, 3.43, 0xff961c, 0.221 + 0.041 * sin(t * 3.16 + i))
-      light(pt, 0.86, 0xffcd7b, 0.45 + 0.21 * g.treble)
+      light(pt, 3.43, 0xff961c, lanterns * (0.221 + 0.041 * sin(t * 3.16 + i)))
+      light(pt, 0.86, 0xffcd7b, lanterns * (0.45 + 0.21 * g.treble))
     }
     roofs.forEach((r, i) => {
-      const n = g.eve.windows[i],
+      const n = g.eve.windowGlow[i],
         age = t - g.eve.litAt[i]
       if (!n) return
       light(r, 9.21, 0xff9128, 0.26 * n)
@@ -203,9 +207,28 @@ export function makeAir(root: T.Group, g: Game, map: T.Texture) {
       }
     }
     skyDrawing()
+    // Use the existing instanced glow batch, including on phones without bloom.
+    if (cue.dusk || cue.sky || cue.bloom) {
+      const halo = cue.bloom + 0.36 * cue.sky
+      shine(0, 14.25, -2.54, 11, 0.29, 0xffe7ac, halo * 0.9)
+      shine(0, 14.25, -2.54, 0.19, 8, 0xffe7ac, halo * 0.68)
+      shine(0, 14.25, -2.52, 6, 6, 0xffb14e, halo * 0.34)
+      shine(0, 3.38, 0.87, 3.5, 3.5, 0xffad3c, cue.pulse * 0.66)
+      if (!g.reduced) {
+        for (let i = 0; i < (low ? 42 : 92); i++) {
+          const [angle, size, delay] = flecks[i]
+          const u = (cue.age - delay * 3.5) / 4.1
+          if (u <= 0 || u >= 1) continue
+          const r = (3.5 + size * 2.5) * (1 - u * 0.62)
+          const a = angle + u * 2.9
+          shine(r * cos(a), 0.36 + 14.45 * u, -3 + r * sin(a),
+            0.12 + size * 0.19, 0.39 + size * 0.46, 0xffcf61, sin(PI * u) * 1.21)
+        }
+      }
+    }
     if (scene >= 0) {
       for (let i = 0; i < 7; i++) {
-        if (!k.fragments.has(sparks[i]) && !k.ending) continue
+        if (!k.hasLight(sparks[i]) && !k.ending) continue
         const f = districtLight(scene, i)
         if (!f) continue
         const from = beacons[i],
@@ -214,22 +237,31 @@ export function makeAir(root: T.Group, g: Game, map: T.Texture) {
         a.y += 9.46
         light(a, 6.7, col, 0.54 * f)
         jewel(a, 1, col, f)
-        const travel = scene - 0.35 - i * 1.23
+        // A free-play switch does not have the guided eleven-second approach.
+        const travel = g.mode === 'walk' && g.explore.ending
+          ? Math.max(0, cue.age * 2.5 - i * 0.17) : scene - 0.35 - i * 1.23
         if (travel < 0 || travel > 16) continue
+        if (g.reduced) {
+          p.set(1.46 * sin(i * tau / 7), 2.4 + 1.68 * i, -0.2 - 0.33 * i)
+          light(p, 1.25, col, cue.dusk * 0.8)
+          continue
+        }
         for (let j = 0; j < (low ? 10 : 27); j++) {
           const age = travel - j * 0.015,
             q = smooth(age / 1.33)
           if (age < 0) continue
           const lift = smooth((scene - 10.91 - j * 0.019) / 4.03)
           const theta = (i * tau) / 7 + scene * 0.537 + lift * 10.3 - j * 0.014
-          const ring = 1.36 * (1 - lift),
+          const ring = (1.36 + 3.1 * sin(PI * lift)) * (1 - lift),
             x = ring * cos(theta),
             y = 1.93 + sin(theta) * 0.44 + lift * 12.37,
             z = 1.52 + 0.12 * sin(theta) - lift * 4.48
           p.set(x, y, z).lerp(a, 1 - q)
           p.y += 3.46 * sin(q * PI)
-          if (j === 0) jewel(p, 0.139 + lift * 0.122, col, 1.19)
-          else light(p, 0.083 + lift * 0.076, col, (1 - j / 27) * 0.99)
+          if (j === 0) {
+            const note = glint(cue.age, i)
+            jewel(p, 0.139 + lift * 0.122 + 0.14 * note, col, 1.19 + note)
+          } else light(p, 0.083 + lift * 0.076, col, (1 - j / 27) * 0.99)
         }
       }
     }

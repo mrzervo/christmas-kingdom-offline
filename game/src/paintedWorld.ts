@@ -26,6 +26,7 @@ import {
 } from './layout.ts'
 import type { paint as drawKind } from './paint.ts'
 import { colours, sparkAt } from './interactions.ts'
+import { lights } from './finale.ts'
 import { paperFinale } from './celebration.ts'
 import { inside, paintRoute } from './pocketLodge.ts'
 import { localLights } from './pocketLife.ts'
@@ -165,6 +166,7 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
     focal = 0,
     t = 0,
     cam: T.PerspectiveCamera
+  let cue = lights(g)
   const returnView = document.createElement('canvas')
   let keepsake: Photo | undefined
   const memento = new Image()
@@ -222,15 +224,34 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
         }
         c.translate(a.x, a.y)
         c.rotate(angle)
-        c.drawImage(img, -ww / 2, -hh / 2, ww, hh)
+        if (kind === 'spruce' && cue.dusk > 0) {
+          // The painted tree has lights baked in. Reveal the bright image
+          // behind the same moving boundary as the instanced ornaments.
+          c.save()
+          c.globalAlpha *= 1 - 0.92 * cue.dusk
+          c.drawImage(img, -ww / 2, -hh / 2, ww, hh)
+          c.restore()
+          if (cue.rise > 0) {
+            const edge = hh * (0.446 - 0.89 * clamp(cue.rise / 14.25))
+            c.save()
+            c.beginPath()
+            c.rect(-ww / 2, edge, ww, hh)
+            c.clip()
+            c.drawImage(img, -ww / 2, -hh / 2, ww, hh)
+            c.restore()
+            glow(c, 0, edge, hh * 0.17, '#ffd677', cue.dusk * 0.51)
+          }
+          glow(c, 0, hh * 0.21, hh * 0.12, '#ffc457', cue.pulse * 0.72)
+        } else c.drawImage(img, -ww / 2, -hh / 2, ww, hh)
         if (kind === 'spruce') {
+          if (cue.bloom) glow(c, 0, -hh * 0.445, hh * 0.36, '#ffde7f', cue.bloom * 0.87)
           for (const [n, u, b] of ornaments) {
             const y = n * 0.775 - 0.369,
               x = (u - 0.5) * (0.8 * n + 0.074)
             const phase = clamp(g.fx.lit ? 0.56 : 1 - Math.abs(1 - n - (t - g.fx.finale) / 4) * 17)
             const power = (0.46 + 0.49 * Math.cos(t * 2 + n * 8 + b * 38)) ** 6
             if (power + phase < 0.095) continue
-            c.globalAlpha = clamp(power + phase)
+            c.globalAlpha = clamp(power + phase) * (cue.rise < (1 - n) * 14.25 ? 1 - 0.94 * cue.dusk : 1)
             dot(c, x * ww, y * hh, hh * (0.0014 + 0.0017 * phase), '#ffed96')
           }
           c.globalAlpha = 1
@@ -577,9 +598,30 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
           },
         })
     }
+    if (cue.wave > 0) {
+      const p = project(0, 0, -3)
+      if (p) q.push({ z: p.z + 0.1, draw: () => {
+        c.save()
+        c.beginPath()
+        c.ellipse(p.x, p.y, cue.wave * p.k, 0.25 * cue.wave * p.k, 0, 0, tau)
+        c.strokeStyle = '#ffde80'
+        c.lineWidth = Math.max(1, p.k * 0.41)
+        c.globalAlpha = 0.86 * (1 - cue.wave / 33)
+        c.stroke()
+        c.restore()
+      } })
+    }
     paperFinale(c, g, decoded, project, q)
     q.sort((a, b) => b.z - a.z)
     for (const it of q) it.draw()
+    if (cue.dusk) {
+      c.save()
+      c.globalAlpha = cue.dusk * 0.34
+      c.fillStyle = '#071332'
+      c.fillRect(0, 0, w, h)
+      c.restore()
+    }
+    if (cue.sky) glow(c, w / 2, 0, w * 0.64, '#63f3c2', cue.sky * 0.23)
     for (const v of fx.bits)
       if (v.life > 0) {
         const p = project(v.p.x, v.p.y, v.p.z)
@@ -619,7 +661,7 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
         p = project(x + Math.sin(t * 0.7 + y) * 0.82 + g.wind, (y + 180000 - t * (0.54 + r * 0.96)) % 18, z)
       if (p && p.x > 0 && p.x < w && p.y > 0 && p.y < h) {
         c.globalAlpha = 0.37 + r * 0.55
-        dot(c, p.x, p.y, clamp(p.k * 0.017, 0.5, 3.5), '#fff6df')
+        dot(c, p.x, p.y, clamp(p.k * 0.017, 0.5, 3.5), cue.sky && j % 3 === 0 ? '#ffda88' : '#fff6df')
       }
     }
     c.globalAlpha = 1
@@ -696,6 +738,7 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
     c.restore()
   }
   function draw(camera: T.PerspectiveCamera) {
+    cue = lights(g)
     cam = camera
     w = canvas.width
     h = canvas.height
