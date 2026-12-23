@@ -224,8 +224,7 @@
 }
 .course,
 .atlasHint,
-.postLetter,
-.album {
+.postLetter {
   position: absolute;
   left: 50%;
   translate: -50% 0;
@@ -252,37 +251,6 @@
 }
 .postLetter {
   bottom: calc(max(var(--bottom), 3.2%) + 151px);
-}
-.album {
-  top: 48%;
-  transform: translateY(-50%) rotate(-4deg);
-  border: 6px solid #fff3cf;
-  box-shadow: 0 10px 28px #0108158c;
-  background: #fff3cf;
-  border-radius: 1px;
-  padding: 5px;
-  display: grid;
-  justify-items: center;
-  color: #381708;
-  max-width: min(56vw, 34vh);
-  gap: 4px;
-}
-.album img {
-  width: 100%;
-  aspect-ratio: 1.24;
-  object-fit: cover;
-}
-.album i {
-  font: 600 1rem var(--serif);
-}
-.album svg {
-  position: absolute;
-  right: 0;
-  top: 0;
-  background: #ffefcc;
-  padding: 3px;
-  border-radius: 50%;
-  width: 24px;
 }
 .skyDrawing,
 .flurry {

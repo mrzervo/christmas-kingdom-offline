@@ -18,6 +18,8 @@ Take a sleigh ride through a snow globe, step off to explore the village and ope
 
 **View greeting** opens the letter right away. **Map** lets you choose a destination. In Settings, change the language, music, volume and motion preferences.
 
+While exploring, tap the star counter and choose **Winter treasures**. Scroll through the eight clues and tap one to expand it. For an outdoor treasure, choose **Guide me there**. Find all eight to unlock the Aurora scarf in **Outfit**.
+
 | Action | Touch | Keyboard and mouse |
 | --- | --- | --- |
 | Move | Use the thumbstick | WASD or arrow keys |

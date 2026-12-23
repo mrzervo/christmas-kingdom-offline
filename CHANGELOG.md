@@ -1,5 +1,9 @@
 # Release notes
 
+## Winter Treasures fix · 23 December 2026
+
+- Restored the scrollable treasure list. Players can expand all eight clues, follow outdoor directions and return to the village. Existing progress still works.
+
 ## [1.0.0 · Christmas 2026](docs/Release-1.0.0.md)
 
 - Play the 24-stop tour or explore on foot. Take over during the journey and resume.
