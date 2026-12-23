@@ -6,7 +6,7 @@ import { routes } from '../src/paths.ts'
 import { views } from '../src/traveler.ts'
 import { sparks } from '../src/kingdom.ts'
 import { star } from '../src/layout.ts'
-import { lights, replayLights } from '../src/finale.ts'
+import { finaleAge, replayLights } from '../src/finale.ts'
 import { FinaleMusic, glint } from '../src/winterSound.ts'
 
 function run(aspect, reduced, mode = 'walk') {
@@ -41,11 +41,11 @@ for (const [id, name] of views.entries()) {
       tick(0.4)
       g.fx.action(10)
       tick(1)
-      assert.ok(g.explore.framing && lights(g).dusk > 0.94)
+      assert.ok(g.explore.framing && !g.fx.lit && Math.abs(finaleAge(g) - 1) < 0.04)
       assert.ok(sparks.every(s => g.kingdom.hasLight(s)))
       tick(3.3)
-      assert.ok(g.fx.lit && lights(g).bloom > 0)
-      assert.equal(lights(g).wave > 0, !reduced)
+      assert.ok(g.fx.lit && Math.abs(finaleAge(g) - 4.3) < 0.04)
+      assert.equal(g.reduced, reduced)
       tick(5.25)
       assert.equal(g.eve.unlocked, 127)
       assert.ok(visible(star))
@@ -88,15 +88,15 @@ test('Skipped tour replays the full finale twice with no new rewards or early le
     assert.equal(g.trip, 162.8)
     assert.ok(sparks.every(s => g.kingdom.hasLight(s)))
     tick(3.1)
-    assert.ok(lights(g).dusk > 0.99 && !g.fx.lit)
-    assert.ok(g.eve.windows.every((v,i) => v > 0.9 && g.eve.windowGlow[i] < v / 3))
+    assert.ok(Math.abs(finaleAge(g) + 0.1) < 0.04 && !g.fx.lit)
+    assert.ok(g.eve.windows.every(v => v > 0.9))
     g.paused = true
-    const frozen = lights(g)
+    const frozen = finaleAge(g)
     tick(0.5)
-    assert.deepEqual(lights(g), frozen)
+    assert.deepEqual(finaleAge(g), frozen)
     g.paused = false
     tick(4.5)
-    assert.ok(g.fx.lit && lights(g).bloom > 0.9 && !g.reading)
+    assert.ok(g.fx.lit && Math.abs(finaleAge(g) - 4.4) < 0.04 && !g.reading)
     tick(7.9)
     assert.equal(g.kingdom.progress, 391)
     assert.ok(g.reading && g.finalRead)

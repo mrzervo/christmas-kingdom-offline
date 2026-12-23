@@ -12,7 +12,7 @@ Take a sleigh ride through a snow globe, step off to explore the village and ope
 
 ## At the Grand Tree
 
-The seven lights rise with the music before the star shines. Choose **Replay the magic** from the final letter to watch again. In free play, move or look around to take back the camera. Choose **Continue playing** to return to the village.
+After the countdown, light travels up the tree to the star. Santa and his reindeer fly across it once as fireworks write “Merry Christmas” in gold. Choose **Replay the magic** from the final letter to watch again. In free play, move or look around to take back the camera. Choose **Continue playing** to return to the village.
 
 ## Start playing
 

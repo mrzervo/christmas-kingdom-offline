@@ -1,5 +1,11 @@
 # Release notes
 
+## The original Grand Tree finale · 24 December 2026
+
+- Count down with Santa and watch the lights climb the tree. The star glows, the reindeer cross from right to left once, and coloured fireworks spell out “Merry Christmas” in gold.
+- The original 391-second tour keeps its camera movements, cuts and fades. Santa still delivers the letter as you return to the snow globe.
+- Choose **Replay the magic** from the final letter to see the ending again. Your progress, selected music and volume settings stay with you.
+
 ## Seven lights at the Grand Tree · 23 December 2026
 
 - Watch the seven lights climb the tree in time with the music. Replay the magic from the final letter without resetting your journey.

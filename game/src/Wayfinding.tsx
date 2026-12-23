@@ -104,14 +104,19 @@ export function ScreenButton({ g }: Props) {
 }
 export function useCinema(g: Game) {
   const active = g.mode === 'tour' && !g.reading && !g.paused && !g.panel && g.explore.cinematic
+  // React owns the root class list. Keep the idle state when the tree scene
+  // starts, so the controls do not pop back over the countdown.
+  const [quiet, setQuiet] = useState(false)
   useEffect(() => {
-    if (!active) return
+    if (!active) {
+      setQuiet(false)
+      return
+    }
     let timer = 0
-    const root = document.querySelector('main')!
     const reveal = () => {
-      root.classList.remove('quietTour')
+      setQuiet(false)
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => root.classList.add('quietTour'), 4500)
+      timer = window.setTimeout(() => setQuiet(true), 4500)
     }
     reveal()
     const events = ['pointerdown', 'pointermove', 'keydown', 'focusin']
@@ -119,9 +124,9 @@ export function useCinema(g: Game) {
     return () => {
       events.forEach((k) => window.removeEventListener(k, reveal))
       window.clearTimeout(timer)
-      root.classList.remove('quietTour')
     }
   }, [active])
+  return active && quiet
 }
 export function Preferences({ g }: Props) {
   return (

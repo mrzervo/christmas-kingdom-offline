@@ -7,7 +7,7 @@ import { lock } from '../src/traveler.ts'
 import { doll } from '../src/visitor.ts'
 import { V, solids, blocked } from '../src/layout.ts'
 import { staff, residents, errand } from '../src/neighbours.ts'
-import { fireLetters, sleighArc, burstScript } from '../src/celebration.ts'
+import { fireLetters, sleighArc, burstScript, treeFlight, mailArc } from '../src/celebration.ts'
 import { begin, closeGame } from '../src/challenges.ts'
 function trip(mode = 'walk') {
   const g = new Game(''),
@@ -201,7 +201,7 @@ test('a spontaneous snowball can be dodged and returned, three hits make a frien
   walk(3)
   assert.equal(g.social.opponent, null)
 })
-test('double sleigh pass and spark geometry stay in world space behind the viewer on a turn', () => {
+test('a single sleigh pass and gold script stay anchored in the plaza when looking away', () => {
   const { g, c } = trip()
   g.feet.eye.set(0, 1.65, 8.1)
   g.fx.finale = g.time - 8
@@ -220,22 +220,96 @@ test('double sleigh pass and spark geometry stay in world space behind the viewe
   assert.ok(first.z < 1 && pos.project(c).z > 1)
   assert.deepEqual(bytes, p.array)
   assert.ok(cloud.position.length() === 0 && cloud.quaternion.w === 1)
-  assert.ok(sleighArc(5).yaw < 0 && sleighArc(10).yaw > 0)
-  assert.equal(sleighArc(12.1), null)
+  const plane = treeFlight(g, c.aspect)
+  assert.ok(plane && plane.position.clone().project(c).z > 1)
+  assert.equal(sleighArc(10, c.aspect), null)
+  assert.equal(sleighArc(12.1, c.aspect), null)
 })
-test('gold script fits original portrait and landscape lenses at the top of the spruce', () => {
-  for (const aspect of [0.45, 2.16]) {
-    const c = new PerspectiveCamera(aspect < 1 ? 84 : 71, aspect, 0.035, 300)
-    c.position.set(0, 1.65, 8.16)
-    c.rotation.x = 0.67
-    c.updateMatrixWorld()
-    let count = 0
-    burstScript(8, false, (x, y, z, size, power, tint) => {
-      if (tint) return
-      const p = V(x, y, z).project(c)
-      count++
-      assert.ok(Math.abs(p.x) < 1 && p.y > 0 && p.y < 1)
-    })
-    assert.ok(count > 500)
+
+test('the original pass moves right to left once, then clears the stage for the delivery', () => {
+  for (const aspect of [0.45, 0.67, 1, 1.78, 2.16]) {
+    let previous = Infinity, crosses = 0
+    for (let i = 0; i < 1200; i++) {
+      const t = i / 100, arc = sleighArc(t, aspect)
+      assert.equal(!!arc, t >= 4.13 && t < 8.7)
+      if (!arc) continue
+      assert.ok(arc.x < previous && arc.y >= 0.31 && arc.y < 0.46)
+      if (previous > 0.5 && arc.x <= 0.5) crosses++
+      previous = arc.x
+    }
+    assert.equal(crosses, 1)
+    assert.ok(previous < 0)
+  }
+  const { g } = trip()
+  g.fx.finale = g.time - 6
+  g.greet(true)
+  g.delivery.time = 2.83
+  assert.equal(treeFlight(g, 0.46), null)
+  assert.ok(Math.abs(mailArc(g.skyTime).x + 0.02378855) < 0.01)
+  g.delivery.time = 5
+  assert.equal(mailArc(g.skyTime), null)
+})
+
+test('handwritten greeting arrives in order and fades after the single crossing', () => {
+  for (const a of [0.45, 0.67, 1, 1.78, 2.16]) {
+    const count = (t, reduced = false) => {
+      const totals = [0,0,0,0,0]
+      burstScript(t, a, reduced, (x,y,z,size,power,tint) => {
+        if (power <= 0.01) return
+        totals[tint]++
+        if (t === 8 && !tint) assert.ok(x > 0 && x < 1 && y > 0 && y < 0.5)
+      })
+      return totals
+    }
+    assert.equal(count(4.7)[0], 0)
+    assert.ok(count(5.35)[0] > 0 && count(5.35)[0] < count(6.25)[0])
+    assert.ok(count(8)[0] > 500 && count(8).slice(2).every(n => n > 0))
+    assert.ok(count(10.65)[0] > 500)
+    assert.equal(count(12)[0], 0)
+    assert.ok(count(8, true)[0] > 500 && count(8, true).slice(2).every(n => n === 0))
+  }
+})
+
+test('full tour projects the original sleigh and two rows of gold above the tree', () => {
+  for (const aspect of [390/844, 844/390]) {
+    const { g, c } = trip('kingdom')
+    for (let i=0; i<32 && g.trip<155; i++) g.santa.skip()
+    const advance = end => {
+      for (let i=0; i<2000 && g.trip<end-1e-6; i++) g.step(Math.min(1/40,end-g.trip), c, aspect)
+      assert.ok(Math.abs(g.trip-end) < 0.001)
+    }
+    advance(164.99)
+    assert.deepEqual(g.santa.dialogue.chunks, ['Three…', 'two…', 'one!'])
+    advance(169.92)
+    assert.ok(!g.fx.lit)
+    advance(170.12)
+    assert.ok(g.fx.lit)
+    advance(172.72)
+    const flight = treeFlight(g, aspect), arc = sleighArc(g.skyTime, aspect)
+    const actual = flight.position.clone().project(c)
+    assert.ok(Math.abs((actual.x + 1) / 2 - arc.x) < 0.002)
+    assert.ok(Math.abs((1 - actual.y) / 2 - arc.y) < 0.002)
+    assert.deepEqual(g.santa.dialogue.chunks, ['Do you know what made this Christmas special?', 'It was having you here.'])
+    advance(174.25)
+    const root = new Group(), draw = fireLetters(root, g)
+    draw(c)
+    const buffer = root.children[0].geometry, positions = buffer.getAttribute('position')
+    const colours = buffer.getAttribute('light')
+    let top=0, lower=0
+    for (let i=0; i<buffer.drawRange.count; i++) {
+      if (Math.abs(colours.getY(i) / colours.getX(i) - 0.69) > 0.001) continue
+      const p = new Vector3().fromBufferAttribute(positions,i).project(c)
+      assert.ok(Math.abs(p.x)<1 && p.y>0 && p.y<1)
+      if (p.y > (aspect>1 ? 0.64 : 0.538)) top++
+      else lower++
+    }
+    assert.ok(top > 200 && lower > 300)
+    g.wish.to = 'Sample'
+    advance(176.55)
+    draw(c)
+    assert.ok(buffer.drawRange.count>1000 && treeFlight(g,aspect) === null)
+    advance(178)
+    draw(c)
+    assert.ok(g.delivering && !root.children[0].visible)
   }
 })

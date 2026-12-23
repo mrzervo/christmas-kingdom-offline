@@ -2,7 +2,6 @@
 import { glow } from './hearth.ts'
 import { smooth, clamp, places, tau } from './layout.ts'
 import { hatArc, districtLight, tones } from './eve.ts'
-import { glint } from './winterSound.ts'
 import { sparks } from './kingdom.ts'
 import type { Game } from './game.ts'
 type C = CanvasRenderingContext2D
@@ -141,7 +140,7 @@ export function localLights(c: C, w: number, h: number, g: Game, project: Projec
     }
   }
   places.forEach(({ x, z }, i) => {
-    const n = g.eve.windowGlow[i]
+    const n = g.eve.windows[i]
     if (n < 0.1 && !g.eve.candles[i]) return
     const r = project(x, 6.9, z)
     if (r && r.z > 2) {
@@ -160,14 +159,13 @@ export function localLights(c: C, w: number, h: number, g: Game, project: Projec
       const v = districtLight(scene, i),
         rise = smooth((scene - 10.91) / 4.03),
         a = (i * tau) / 7 + scene * 0.537 + rise * 10.3
-      if (!v || !k.hasLight(sparks[i]) || scene > 15.9) continue
-      const ring = (1.36 + 3.1 * sin(PI * rise)) * (1 - rise)
-      const pt = g.reduced
-        ? project(1.46 * sin(i * tau / 7), 2.4 + 1.68 * i, -0.2 - 0.33 * i)
-        : project(ring * cos(a), 1.93 + sin(a) * 0.44 + rise * 12.37,
-          1.52 + 0.12 * sin(a) - rise * 4.48)
-      const note = g.reduced ? 0 : glint(scene - 11, i)
-      if (pt && pt.z > 1) blink(c, pt.x, pt.y, (0.137 + note * 0.105) * pt.k * v, lights[i])
+      if (g.reduced || !v || !k.hasLight(sparks[i]) || scene > 15.9) continue
+      const pt = project(
+        1.36 * (1 - rise) * cos(a),
+        1.93 + sin(a) * 0.44 + rise * 12.37,
+        1.52 + 0.12 * sin(a) - rise * 4.48,
+      )
+      if (pt && pt.z > 1) blink(c, pt.x, pt.y, 0.137 * pt.k * v, lights[i])
     }
     const hat = project(0.48, 1.01, 2.16)
     if (k.friend && hat && hat.z > 1 && scene > 1.31) {

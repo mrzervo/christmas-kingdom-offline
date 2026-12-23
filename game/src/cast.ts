@@ -1,5 +1,5 @@
 import { couple, skaters, type Resident } from './neighbours.ts'
-import { sleighArc } from './celebration.ts'
+import { treeFlight, mailArc } from './celebration.ts'
 import type { Game } from './game.ts'
 import { poseAt, railRadius } from './excursions.ts'
 import { flightAt } from './layout.ts'
@@ -877,13 +877,21 @@ export function makeCast(game?: Game) {
     onlyHost = false,
     cam?: THREE.PerspectiveCamera,
   ) {
-    const arc = cam && game && !game.visit.active && game.mode !== 'globe' ? sleighArc(game.skyTime) : null
+    const arc = cam && game && game.delivering && !game.visit.active && game.mode !== 'globe'
+      ? mailArc(game.skyTime) : null
+    const finale = cam && game ? treeFlight(game, cam.aspect) : null
     const lit = clamp(light, 0, 1),
       local = game && (game.visit.active === 'sky' || (flight < 0 && game.mode !== 'tour')),
-      sky = !!arc || !!local || (flight >= 0 && flight <= 1)
+      sky = !!finale || !!arc || !!local || (flight >= 0 && flight <= 1)
     glow.value = lit
     for (const act of actions) act(t, eye, lit)
-    if (arc) {
+    if (finale) {
+      fly(0.6 * finale.u)
+      sleigh.position.copy(finale.position)
+      sleigh.rotation.set(-0.04, -PI / 2 + 0.14, 0.025, 'YXZ')
+      sleigh.quaternion.premultiply(finale.facing)
+      sleigh.scale.setScalar(finale.scale)
+    } else if (arc) {
       fly(0.6 * arc.u)
       sleigh.position.set(arc.x, arc.y, arc.z)
       sleigh.rotation.set(arc.pitch, arc.yaw, 0.82 * Math.sign(arc.yaw) + 0.055 * sin(t * 3), 'YXZ')

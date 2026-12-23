@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { seed, smooth, clamp, tau } from './layout.ts'
+import { lookAt, ride } from './tour.ts'
 import type { Game } from './game.ts'
 
 // A single-line script drawn with splines. Each sample is an individual shell
@@ -54,130 +55,61 @@ function script() {
   }
   return (samples = out)
 }
-// A pair of independent flight paths, measured in metres from the plaza.
-// The team faces local +Z. The second pass flies in front of the star,
-// leaving the world-space lettering above Santa's hat.
-export function sleighArc(t: number) {
-  const high = t >= 8.18
-  const u = high ? (t - 8.18) / 3.81 : (t - 3.64) / 4.54
-  if (u < 0 || u > 1) return null
-  const sign = high ? 1 : -1
-  const x = sign * (u - (high ? 0.52 : 0.56)) * 40
-  const y = (high ? 10.34 : 14.85) + 1.03 * Math.sin(tau * u + 1.1) + 0.62 * u
-  const z = (high ? -1.5 : -0.8) + 1.37 * Math.sin(Math.PI * u)
-  const yaw = (sign * Math.PI) / 2 - sign * 0.13 * Math.cos(Math.PI * u)
-  return { x, y, z, u, yaw, pitch: -0.147 * Math.cos(tau * u + 1.1), scale: high ? 0.75 : 0.94 }
-}
-// Sample the dedication once. Only coordinates are retained, never an overlay.
-// This last volley is brief, so keep a long dedication for the written letter.
-let lastName = '',
-  dedication: number[][] = []
-function sparksFor(name: string) {
-  if (name === lastName) return dedication
-  lastName = name
-  dedication = []
-  if (typeof document === 'undefined' || !name) return dedication
-  const canvas = document.createElement('canvas')
-  canvas.width = 232
-  canvas.height = 54
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return dedication
-  ctx.font = 'bold italic 39px Georgia,serif'
-  ctx.textAlign = 'center'
-  ctx.fillText(name, 116, 39, 223)
-  const image = ctx.getImageData(0, 0, 232, 54).data
-  const random = seed(477)
-  const unit = Math.min(0.092, 11.8 / Math.max(ctx.measureText(name).width, 1))
-  const k = Math.max(11.8 / 223, unit)
-  for (let y = 0; y < 54; y += 2)
-    for (let x = 0; x < 232; x += 2) {
-      if (image[4 * (y * 232 + x) + 3] < 115) continue
-      dedication.push([(x - 116) * k, (26 - y) * k, random(), random()])
-    }
-  return dedication
+export function sleighArc(t: number, aspect: number) {
+  if (t < 4.13 || t >= 8.7) return null
+  const u = (t - 4.13) / 4.57
+  const wide = aspect > 1.18
+  const x = 1.51 - 1.78 * u
+  const y = (wide ? 0.375 : 0.412) - 0.019 * Math.sin(Math.PI * u) + 0.036 * Math.sin(t * 1.2)
+  return { x, y, u, scale: Math.min(0.073 * aspect, 0.086) }
 }
 type Emit = (x: number, y: number, z: number, size: number, strength: number, color: number) => void
-// A field of gold shells climbs out of the belfry. Bursts fan out along
-// two curved rows, then stream down under gravity. No camera or screen inputs.
-export function burstScript(t: number, reduced: boolean, emit: Emit, recipient = '') {
-  const fullName = recipient.trim()
-  const name = Array.from(fullName).length > 19 ? fullName.split(/\s+/)[0] : fullName
-  const personal = name && Array.from(name).length <= 19 ? name : ''
-  if (t < 4.7 || t >= 12) return
-  const dots = script()
+export function burstScript(t: number, aspect: number, reduced: boolean, emit: Emit) {
+  if (t < 4.8 || t >= 12) return
+  const unit = Math.min(aspect * 0.132, 0.088),
+    dots = script()
   for (let i = 0; i < dots.length; i++) {
     const [dx, dy, line, k, q, j] = dots[i]
     const age = t - (5.05 + line * 0.73 + 0.105 * dx + q * 0.27)
     if (age < 0) continue
-    const fall = Math.max(0, t - 10.35 - 0.62 * j),
+    const fall = Math.max(0, t - 10.7 - 0.53 * j),
       fade = 1 - smooth(fall / 1.03)
-    const bloom = reduced ? 1 : 1 - (1 - clamp(age / 1.16)) ** 3
-    const x = (dx + (q - 0.5) * 0.031) * 2.24
-    const height = (0.5 - dy + (line ? -0.91 : 0.93) + (k - 0.5) * 0.047) * 1.94
-    const px = x * bloom + Math.round(x / 1.94) * 1.94 * (1 - bloom) + fall * (k - 0.5) * 3
-    const py = 21.76 + height * 0.45 - (1 - bloom) * 10 - 4.5 * fall * fall
-    const pz = -2.68 + height * 0.89 - 0.012 * x * x + (k - 0.5) * 0.11 - 1.9 * (1 - bloom)
-    const power =
-      (personal ? 1 - smooth((t - 10.05) / 0.64) : 1) *
-      fade *
-      (0.78 + 0.22 * Math.sin(j * 63 + t * (reduced ? 2 : 13))) *
-      smooth(age / 0.35)
-    emit(px, py, pz, 0.54 + j * 0.25, power, 0)
+    const arrival = reduced ? 1 : 1 - (1 - clamp(age / 1.25)) ** 3
+    const point = dx + (q - 0.5) * 0.031
+    const x =
+      0.5 +
+      ((point * arrival + Math.round(dx * 1.2) * 0.83 * (1 - arrival) + fall * (k - 0.5) * 1.5) * unit) /
+        aspect
+    const y =
+      (aspect > 1 ? 0.18 : 0.231) +
+      unit * (dy - 0.5 + (line ? 0.91 : -0.93) + (k - 0.5) * 0.05 + 2.45 * fall * fall) +
+      (1 - arrival) * 0.26
+    const glint = 0.78 + 0.22 * Math.sin(j * 63 + t * (reduced ? 2 : 13))
+    const power = fade * glint * smooth(age / 0.41)
+    emit(x, y, 16 + 1.1 * k, 0.0126 + j * 0.0073, power, 0)
     if (i % 2 === 0) {
-      const v = (t * 0.66 + j) % 1
+      const v = (t * 0.56 + j) % 1
       emit(
-        px + (0.57 - q) * v * 1.32,
-        py - v * v * 2.42,
-        pz + v * (0.45 - j),
-        0.29 + 0.3 * k,
-        power * (1 - v) * 0.94,
+        x + ((0.57 - q) * v * unit * 0.74) / aspect,
+        y + v * v * unit * 0.87,
+        15 + q,
+        0.006 + 0.009 * k,
+        power * (1 - v) * 0.92,
         1,
       )
     }
   }
-  if (personal && t > 10.08) {
-    for (const [dx, dy, q, z] of sparksFor(personal)) {
-      const age = t - 10.08 - q * 0.28
-      if (age < 0) continue
-      const b = reduced ? 1 : smooth(age / 0.48),
-        fall = Math.max(0, t - 11.47 - z * 0.14)
-      const brightness =
-        smooth(age / 0.24) *
-        (1 - smooth(fall / 0.33)) *
-        (0.67 + 0.3 * Math.sin(q * 39 + (reduced ? 0 : t * 9)))
-      emit(
-        dx * b,
-        21.76 + dy * 0.45 - 4.2 * (1 - b) - 6 * fall * fall,
-        -2.68 + dy * 0.89 + 0.07 * z,
-        0.76,
-        brightness,
-        0,
-      )
-    }
-  }
-  if (!reduced && t > 9.6) {
-    const age = t - 9.6
-    const fade = smooth(age / 0.9) * (1 - smooth((age - 1.58) / 0.82))
-    for (let i = 0; i < 64; i++) {
-      emit(11 * Math.sin(73 * i) + 0.23 * age, 5 + (i * 17.39) % 14 - age * (1 + i % 3),
-        -1 + 2 * Math.cos(7 * i), 0.22 + (i % 4) * 0.06, 0.57 * fade, 0)
-    }
-  }
   if (!reduced)
     for (let n = 0; n < 8; n++) {
-      const a = t - 5.17 - n * 0.79
-      if (a < 0 || a > 2.6) continue
+      const phase = t - 5.17 - n * 0.79
+      if (phase < 0 || phase > 2.6) continue
       for (let i = 0; i < 96; i++) {
-        const u = i * 2.4,
-          b = (1 - Math.exp(-a * 2.63)) * (2.3 + 1.8 * Math.sin(3.7 * i) ** 2)
-        emit(
-          (n % 2 ? -1 : 1) * (8.14 + n * 0.4) + Math.cos(u) * b,
-          20 + 3.6 * Math.sin(3.7 * n) + Math.sin(u) * b - 1.13 * a * a,
-          -6 + (i % 5) + Math.sin(i * 67) * b,
-          0.38 + 0.65 / (1 + a),
-          (1 - a / 2.6) ** 2,
-          2 + (n % 3),
-        )
+        const a = i * 2.4,
+          b = (1 - Math.exp(-phase * 2.63)) * (0.057 + 0.048 * Math.sin(3.7 * i) ** 2)
+        const x = 0.5 + (n % 2 ? -1 : 1) * Math.min(0.405, 0.453 / aspect) + (Math.cos(a) * b) / aspect
+        const y =
+          0.335 + 0.072 * Math.sin(3.7 * n) + Math.sin(a) * b + phase ** 2 * (0.025 + 0.002 * (i % 10))
+        emit(x, y, 19 + (i % 5), 0.009 + 0.016 / (phase + 1), (1 - phase / 2.6) ** 2, 2 + (n % 3))
       }
     }
 }
@@ -188,6 +120,52 @@ const tint = [
   [0.05, 1, 0.56],
   [0.41, 0.64, 1],
 ]
+// The original shapes are expressed as fractions of the shot. Place them in
+// the village using the undisturbed sightline. Looking away or taking over
+// must never drag the fireworks across the screen with the viewer.
+function stageAt(t: number, aspect: number, walking: boolean) {
+  const eye = walking ? new T.Vector3(0, 8.2, 18.65) : ride(65 + t)
+  const target = walking ? new T.Vector3(0, 16.52, -3) : lookAt(65 + t)
+  const facing = new T.Quaternion().setFromRotationMatrix(
+    new T.Matrix4().lookAt(eye, target, T.Object3D.DEFAULT_UP),
+  )
+  const fov = walking
+    ? Math.min(94, Math.max(54, 2 * Math.atan(0.37 / aspect) * 180 / Math.PI))
+    : aspect < 0.8 ? 84 : 71
+  const tangent = 2 * Math.tan(fov * Math.PI / 360)
+  const depth = walking ? 1.38 : 1
+  const point = new T.Vector3()
+  function locate(x: number, y: number, z: number) {
+    const span = tangent * z * depth
+    return point.set((x - 0.5) * span * aspect, (0.5 - y) * span, -z * depth)
+      .applyQuaternion(facing).add(eye)
+  }
+  return { locate, facing, tangent, depth }
+}
+
+// The later letter delivery uses its own arc and the same release point.
+// Keeping that flight independent prevents a second pass during the greeting.
+export function mailArc(t: number) {
+  const u = (t - 3.64) / 4.54
+  if (u < 0 || u > 1) return null
+  const x = -(u - 0.56) * 40
+  const y = 14.85 + 1.03 * Math.sin(tau * u + 1.1) + 0.62 * u
+  const z = -0.8 + 1.37 * Math.sin(Math.PI * u)
+  const yaw = -Math.PI / 2 + 0.13 * Math.cos(Math.PI * u)
+  return { x, y, z, u, yaw, pitch: -0.147 * Math.cos(tau * u + 1.1), scale: 0.94 }
+}
+
+export function treeFlight(g: Game, aspect: number) {
+  if (g.delivering || g.visit.active || g.mode === 'globe') return null
+  const t = g.skyTime, arc = sleighArc(t, aspect)
+  if (!arc) return null
+  const stage = stageAt(t, aspect, g.mode === 'walk' && g.explore.ending)
+  return {
+    u: arc.u, position: stage.locate(arc.x, arc.y, 14), facing: stage.facing,
+    scale: stage.tangent * 14 * stage.depth * arc.scale * 0.78,
+  }
+}
+
 export function fireLetters(root: T.Group, g: Game) {
   const geo = new T.BufferGeometry(),
     cap = 6200
@@ -219,20 +197,18 @@ export function fireLetters(root: T.Group, g: Game) {
   }
   return (cam: T.PerspectiveCamera) => {
     const f = g.time - g.fx.finale
-    pts.visible = f > 4.8 && f < 12 && g.mode !== 'globe' && !g.visit.active
+    pts.visible = f > 4.8 && f < 12 && !g.delivering && g.mode !== 'globe' && !g.visit.active
     if (!pts.visible) return
+    const a = cam.aspect, stage = stageAt(f, a, g.mode === 'walk' && g.explore.ending)
+    const scale = Math.min(1, a * 1.6) * stage.tangent * stage.depth
     let n = 0
-    burstScript(
-      f,
-      g.reduced,
-      (x, y, z, size, level, k) => {
-        if (n >= cap || level < 0.003) return
-        p.setXYZ(n, x, y, z)
-        const rgb = tint[k]
-        col.setXYZW(n++, rgb[0] * level, rgb[1] * level, rgb[2] * level, size)
-      },
-      g.wish.to,
-    )
+    burstScript(f, a, g.reduced, (x, y, z, size, level, k) => {
+      if (n >= cap || level < 0.003) return
+      const spot = stage.locate(x, y, z)
+      p.setXYZ(n, spot.x, spot.y, spot.z)
+      const rgb = tint[k]
+      col.setXYZW(n++, rgb[0] * level, rgb[1] * level, rgb[2] * level, size * z * scale)
+    })
     geo.setDrawRange(0, n)
     p.needsUpdate = col.needsUpdate = true
   }
@@ -244,38 +220,46 @@ export function paperFinale(
   assets: Map<string, HTMLImageElement>,
   project: Projection,
   queue: { z: number; draw: () => void }[],
+  aspect: number,
 ) {
   const f = g.skyTime
-  if (f < 3.64 || f >= 12 || g.visit.active) return
-  const arc = sleighArc(f)
-  const center = project(0, 21.76, -2.68)
-  if (center && !g.delivering)
-    queue.push({
-      z: center.z,
+  if (f < 3.64 || f >= 12 || g.visit.active || g.mode === 'globe') return
+  const team = assets.get('santa' + (Math.floor(g.time * 5) % 2))
+  if (!g.delivering) {
+    const stage = stageAt(f, aspect, g.mode === 'walk' && g.explore.ending)
+    const arc = sleighArc(f, aspect)
+    const pixel = (x: number, y: number, z: number) => {
+      const pt = stage.locate(x, y, z)
+      return project(pt.x, pt.y, pt.z)
+    }
+    if (f >= 4.8) queue.push({
+      z: 16 * stage.depth,
       draw: () => {
         ctx.save()
         ctx.globalCompositeOperation = 'lighter'
-        burstScript(
-          f,
-          g.reduced,
-          (x, y, z, r, v, k) => {
-            const p = project(x, y, z)
-            if (!p || v < 0.01) return
-            ctx.fillStyle = ['#ffd979', '#ff8f16', '#ff3935', '#34efa3', '#75aaff'][k]
-            const s = Math.max(0.85, r * 0.18 * p.k)
-            ctx.globalAlpha = v
-            ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s)
-            if (k === 0) {
-              ctx.globalAlpha = v * 0.07
-              ctx.fillRect(p.x - 1.6 * s, p.y - 1.6 * s, s * 3.2, s * 3.2)
-            }
-          },
-          g.wish.to,
-        )
+        const colours = ['#ffd979', '#ff7d12', '#ff3935', '#34efa3', '#75aaff']
+        burstScript(f, aspect, g.reduced, (x, y, z, r, v, k) => {
+          if (v < 0.01) return
+          const pt = pixel(x, y, z)
+          if (!pt) return
+          const s = Math.max(0.85, r * 0.24 * Math.min(aspect, 0.76) * z * stage.depth * stage.tangent * pt.k)
+          ctx.globalAlpha = clamp(v)
+          ctx.fillStyle = colours[k]
+          ctx.fillRect(pt.x, pt.y, s, s)
+        })
         ctx.restore()
       },
     })
-  const team = assets.get('santa' + (Math.floor(g.time * 5) % 2))
+    if (arc && team) {
+      const p = pixel(arc.x, arc.y - 0.049, 14)
+      if (p) queue.push({ z: p.z, draw: () => {
+        const d = arc.scale * 7 * 14 * stage.tangent * stage.depth * p.k
+        ctx.drawImage(team, p.x - d * 0.85, p.y, d, (d * team.height) / team.width)
+      } })
+    }
+    return
+  }
+  const arc = mailArc(f)
   if (arc && team) {
     const p = project(arc.x, arc.y + 1, arc.z)
     const ahead = project(arc.x + Math.sin(arc.yaw), arc.y + 1 - arc.pitch, arc.z + Math.cos(arc.yaw))

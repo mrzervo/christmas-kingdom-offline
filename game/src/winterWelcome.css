@@ -107,33 +107,58 @@
 @media (prefers-reduced-motion:reduce) { .winterPost .sealedNote { animation: none } }
 .reduced .winterPost .sealedNote { animation: none }
 
-/* Keep the farewell below the flight and the handwritten dedication. */
+/* The original farewell is laid out below the flight, one line per beat. */
 .treeMoment .santaWords {
   top: auto;
-  bottom: calc(max(var(--bottom) + 6px, 4.3%) + 88px);
-  padding: 6px 12px;
-  font-size: clamp(.84rem, 2.2vw, 1rem);
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  padding: clamp(32px, 8vh, 76px) var(--pad) calc(max(var(--bottom) + 6px, 4.3vh) + 88px);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(transparent, #03132d9e 36%, #011026d9);
   text-align: center;
   justify-content: center;
-  border: 0;
-  background: #06132fb0;
+  font: 600 clamp(1.15rem, 5.3vw, 1.7rem)/1.19 var(--serif);
+  text-shadow: 0 2px 6px #030e23;
   box-shadow: none;
-  text-shadow: 0 1px 4px #071630;
   backdrop-filter: none;
   pointer-events: none;
 }
-.treeMoment .santaWords :is(.speakerName, .santaFace) { display: none }
-.treeMoment.quietTour .santaWords { bottom: calc(max(var(--bottom) + 6px, 4.3%) + 54px) }
-.treeMoment.quietTour .santaButtons button.talk-access:not(:focus-visible) { opacity: .16 }
-.treeMoment .santaControls:before { display: none }
-.treeMoment.quietTour .santaButtons button.primary { opacity: .74; background: #06132fd9 }
-.treeMoment .tale { text-wrap: balance }
-.treeMoment .santaButtons button.primary:is(:hover,:focus-visible) { opacity: 1 }
+.treeMoment .santaWords .santaFace, .treeMoment .santaControls:before { display: none }
+.treeMoment .tale { text-wrap: balance; max-width: 42rem }
+.treeMoment .phrase, .treeMoment .phrase span { display: block }
+.treeMoment .speakerName {
+  display: flex;
+  justify-content: center;
+  color: #ffe3a6;
+  font: 700 clamp(.68rem, 1.36vh, .84rem)/1.2 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  margin: 0 0 .32em;
+}
+.treeMoment .speakerName::before, .treeMoment .speakerName::after {
+  content: '';
+  display: block;
+  flex: none;
+  width: 1.7em;
+  height: 1px;
+  background: #f6d08792;
+}
+.treeMoment.quietTour .santaWords { padding-bottom: max(var(--bottom), 4.3vh) }
+.treeMoment.quietTour .santaButtons button:is(.primary,.talk-access):not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
 .postScene .deskTools .finalActions .replayLights { color: #ffe6af; border-color: #ffd38c75 }
 @media (max-height: 480px) {
   .treeMoment .santaTrack { display: none }
-  .treeMoment .santaWords { bottom: calc(max(var(--bottom) + 6px, 4.3%) + 52px); font-size: .8rem; padding: 3px 8px }
-  .treeMoment.quietTour .santaWords { bottom: calc(max(var(--bottom) + 6px, 4.3%) + 48px) }
+  .treeMoment .santaWords {
+    font-size: clamp(.92rem, 4.1vh, 1.2rem);
+    padding-top: 18px;
+    padding-bottom: calc(var(--bottom) + 52px);
+  }
+  .treeMoment .santaWords:not(.lastWords) .phrase span { display: inline }
   .postScene .deskTools .finalActions :is(button,a.winterPost) { min-height: 32px; font-size: .75rem; padding: 4px 8px }
 }
 

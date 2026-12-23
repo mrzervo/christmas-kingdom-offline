@@ -1,4 +1,3 @@
-import { lights } from './finale.ts'
 import { V, places, clamp, smooth } from './layout.ts'
 import { sparks, site, type Place } from './kingdom.ts'
 import type { Game } from './game.ts'
@@ -30,9 +29,7 @@ export class Eve {
   keepsakeFriends = false
   finalSeal = -1
   litAt = new Float64Array(places.length).fill(-1000)
-  // Lit districts stay earned while their rendered brightness falls for the countdown.
   windows = new Float32Array(places.length)
-  windowGlow = new Float32Array(places.length)
   candles = new Float32Array(places.length)
   scene = -1
   unlocked = 0
@@ -62,8 +59,6 @@ export class Eve {
       where = k.selected ? k.id : null
     const finale = procession(g)
     this.scene = finale
-    const cue = lights(g)
-    const windowLight = 1 - cue.dusk * 0.76 + cue.bloom * 0.8
     if (where === 'sled' && k.sled >= 0.36 && !this.hatHome) this.hatLost = true
     if (finale >= 8.8 && this.hatLost) this.hatHome = true
     for (let i = 0; i < places.length; i++) {
@@ -75,7 +70,6 @@ export class Eve {
         delivered +
         0.095 * this.candles[i] +
         (k.ending || k.hasLight(sparks[sector]) ? districtLight(finale, sector) : 0)
-      this.windowGlow[i] = this.windows[i] * windowLight
     }
     if (!dt || g.mode === 'globe') return
     for (let i = 0; i < 7; i++) {

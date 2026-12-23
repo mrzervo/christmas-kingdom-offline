@@ -269,9 +269,7 @@ export class Actions {
     }
     if (f >= 4.28 && f - dt < 4.28) g.audio.cue('flypast', V(5, 14, -8))
     if (f >= 6.75 && f - dt < 6.75) g.audio.cue('distantChime', V(-3, 15, -9))
-    if (f >= 9.24 && f - dt < 9.24) g.audio.cue('flypast', V(-4, 23, 2))
     if (f >= 4.55 && f - dt < 4.55) g.audio.cue('fanfare')
-    if (g.wish.to.trim() && f >= 10.25 && f - dt < 10.25) g.audio.cue('glint', V(0, 21.76, -2.68))
     for (let i = 0; i < 3; i++) {
       const s = 5.82 + i * 1.33,
         p = V([-6.85, 6.9, 0.3][i], 19 + i * 2.4, -12.65)

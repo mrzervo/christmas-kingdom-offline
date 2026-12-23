@@ -39,7 +39,8 @@ The verification command checks sensitive markers, runs the local game tests, ty
 | Automatic tour | `santaTour.ts`, `tour.ts`, `opening.ts`, `kingdom.ts` |
 | Village and fallback | `scene.ts`, `paintedWorld.ts`, `layout.ts` |
 | Activities and progress | `activities.ts`, `challenges.ts`, `treasures.ts`, `expedition.ts` |
-| Tree lights and replay | `finale.ts`, `celebration.ts`, `eve.ts`, `air.ts` |
+| Original tree finale, sleigh and skywriting | `celebration.ts`, `cast.ts`, `scene.ts`, `paintedWorld.ts` |
+| Replay and letter delivery | `finale.ts`, `delivery.ts` |
 | Music | `audio.ts`, `winterSound.ts`, `score.ts`, `winterBox.ts`, `soundtrack.ts` |
 | Languages | `i18n.ts`, `lexicon.ts`, `localStory.ts` |
 

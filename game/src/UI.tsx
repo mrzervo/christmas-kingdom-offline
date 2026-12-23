@@ -335,7 +335,7 @@ function Loading({ g }: { g: Game }) {
 }
 export default function UI({ g, c }: { g: Game; c: PerspectiveCamera }) {
   useSyncExternalStore(g.subscribe, g.snapshot)
-  useCinema(g)
+  const quietTour = useCinema(g)
   const globe = g.mode === 'globe',
     ride = g.mode === 'tour',
     walk = g.mode === 'walk' && !g.visit.active
@@ -381,6 +381,7 @@ export default function UI({ g, c }: { g: Game; c: PerspectiveCamera }) {
           autoScreen(g)
       }}
       className={[
+        quietTour ? 'quietTour' : '',
         g.explore.framing ? 'skyWatch' : '',
         g.mode === 'tour' && !g.reading && g.trip >= 162.8 ? 'treeMoment' : '',
         g.explore.returning ? 'reframing' : '',
