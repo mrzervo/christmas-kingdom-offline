@@ -639,7 +639,7 @@ export function Explorer({ g }: Props) {
       </button>
       {e.target ? (
         <Navigator g={g} />
-      ) : n ? (
+      ) : n && actionLabel(n) !== g.hint ? (
         <div className="navigate">
           <button className="pill" onClick={() => e.use(n)}>
             {n.house !== undefined ? <DoorOpen /> : <Gamepad2 />}

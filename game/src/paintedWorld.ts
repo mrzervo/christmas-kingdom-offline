@@ -505,7 +505,7 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
       0,
       g.round?.id === 'bridge' && !g.round.done
         ? -0.34 * g.round.beat
-        : Math.sin((t - fx.bell) * 6) * Math.exp(-(t - fx.bell) * 0.8) * 0.5,
+        : Math.sin((t - fx.swingAt) * 6) * Math.exp(-(t - fx.swingAt) * 0.8) * 0.5,
     )
     const sip = t - fx.mug,
       reach = smooth(sip / 1.15) * smooth((3.9 - sip) / 1.25)

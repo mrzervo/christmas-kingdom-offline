@@ -1,4 +1,4 @@
-import { Vector3, Vector2, Raycaster, Sphere, PerspectiveCamera } from 'three'
+import { Vector3, Vector2, Raycaster, PerspectiveCamera } from 'three'
 import {
   seed,
   V,
@@ -8,15 +8,15 @@ import {
   bell,
   chimes,
   star,
-  blocked,
   solids,
   ground,
   lantern,
   windAt,
 } from './layout.ts'
 import { residents as neighbours } from './neighbours.ts'
-import { personAt, games } from './activities.ts'
+import { hostSpots, personAt, games } from './activities.ts'
 import { speak, deliverByHand } from './challenges.ts'
+import { WalkAim } from './aim.ts'
 import type { Game } from './game.ts'
 export const targets = [...chimes, mug, bell, lever]
 const rnd = seed(8200)
@@ -28,6 +28,10 @@ export class Actions {
     this.g = game
   }
   bell = -100
+  private repeatRing = -100
+  get swingAt() {
+    return this.g.mode === 'walk' ? Math.max(this.bell, this.repeatRing) : this.bell
+  }
   mug = -100
   finale = -100
   lit = false
@@ -121,6 +125,43 @@ export class Actions {
       this.burst(lever, 25, 1.1, 1)
     }
   }
+  private ringBell() {
+    const g = this.g
+    // The flyover has its own clock. Ringing again must not rewind Santa.
+    if (g.time - this.swingAt < 0.35) return
+    if (g.time - this.bell > 13) return this.action(9)
+    this.repeatRing = g.time
+    g.audio.cue('bell', bell)
+    this.burst(bell, 22, 1.2, 1)
+  }
+  private offerProps(aim: WalkAim) {
+    const g = this.g
+    for (let i = 0; i < chimes.length; i++) {
+      if (chimes[i].distanceToSquared(aim.eye) > 3.85 ** 2) continue
+      aim.offer(chimes[i], {
+        range: 3.85, radius: 0.36, padding: 0.24, nearby: 2.2, ignore: 'chime',
+        vertical: [0.305 + i * 0.128, g.webgl ? 2.26 : 2.55],
+        label: 'Play ice chime', use: () => this.action(i),
+      })
+    }
+    aim.offer(mug, {
+      range: 3.85, radius: 0.34, padding: 0.24, nearby: 2.8, ignore: 'mug',
+      label: 'Sip hot cocoa', use: () => this.action(8),
+    })
+    // The 3D bell hangs left of the post. Include its crown, flared lip
+    // and clapper as well as the centre of the illustrated sprite.
+    const gong = g.webgl ? V(11.3, 2.8, -4.8) : bell
+    aim.offer(gong, {
+      range: 3.85, radius: 0.55, padding: 0.16, nearby: 3.4, ignore: 'bell',
+      vertical: [2.4, 3.02], label: 'Ring the bell', use: () => this.ringBell(),
+    })
+    aim.offer(lever, {
+      range: 5.2, radius: 0.54, padding: 0.24, nearby: 3.8, ignore: 'lever',
+      vertical: [0.48, 1.24],
+      label: !g.explore.unlocked ? 'The seven stars' : this.lit ? 'Replay the lights' : 'Light the star',
+      use: () => this.action(10),
+    })
+  }
   ray = new Raycaster()
   hit = V()
   pick(c: PerspectiveCamera, x: number, y: number, fire = false, key = false) {
@@ -136,8 +177,6 @@ export class Actions {
         if (fire) this.g.people.meet(this.g, resident)
         return 'Talk to ' + neighbours[resident].name
       }
-      const d = this.g.explore.doorRay(ray, fire)
-      if (d) return d
       const npc = personAt(this.g, ray)
       if (npc) {
         if (fire) speak(this.g, npc)
@@ -156,66 +195,35 @@ export class Actions {
       }
       return ''
     }
-    if (this.g.mode === 'walk') {
-      if (
-        this.g.kingdom.sent &&
-        ray.origin.distanceTo(V(1.49, 1.14, 1.54)) < 6 &&
-        ray.distanceToPoint(V(1.49, 1.14, 1.54)) < 0.68
-      ) {
-        if (fire) this.g.greet()
-        return 'Open your letter'
-      }
-      // A direct tap on a passer-by must beat the much larger boarding
-      // area of the train, especially when it passes the gate.
-      const local = this.g.people.pick(this.g, ray)
-      if (local) {
-        if (fire) this.g.people.meet(this.g, local)
-        return 'Talk to ' + neighbours[local].name
-      }
-      const target = this.g.kingdom.pick(ray, fire) || visit.actionAt(ray, fire, key)
-      if (target) return target
-    }
-    let best = Infinity,
-      id = -1
-    for (let i = 0; i < targets.length; i++) {
-      const p = targets[i],
-        d = (this.g.player.visible ? this.g.feet.eye : c.position).distanceTo(p)
-      if (
-        d > (i === 10 ? 5.2 : 3.85) ||
-        blocked(c.position, p, i < 8 ? 'chime' : i === 8 ? 'mug' : i === 9 ? 'bell' : 'lever')
-      )
-        continue
-      const closest = ray.closestPointToPoint(p, V())
-      if (i < 8) closest.y -= clamp(closest.y - p.y, -0.58, 0.58)
-      const diff = closest.distanceTo(p)
-      if (diff < (i < 8 ? 0.36 : i === 8 ? 0.34 : 0.54) + (key ? 0.24 : 0) && diff < best) {
-        best = diff
-        id = i
+    const g = this.g
+    if (g.mode !== 'walk' || g.round || g.visit.pending || g.explore.framing) return ''
+    const aim = new WalkAim(g, ray, key)
+    if (g.kingdom.sent)
+      aim.offer(V(1.49, 1.14, 1.54), {
+        range: 6, radius: 0.68, nearby: 2.5, label: 'Open your letter', use: () => g.greet(),
+      })
+    this.offerProps(aim)
+    g.explore.offerDoors(aim)
+    if (g.people.available(g)) {
+      for (const { key, p, h, t } of g.people.actors.values()) {
+        if (g.time - t > 0.4 || aim.eye.distanceToSquared(p) > 10.5 ** 2) continue
+        aim.offer(p, {
+          range: 10.5, radius: 0.245 + aim.ray.origin.distanceTo(p) * 0.032, nearby: 2.2,
+          vertical: [p.y - 0.29 * h, p.y + 0.27 * h],
+          label: 'Talk to ' + neighbours[key].name, use: () => g.people.meet(g, key),
+        })
       }
     }
-    if (id >= 0) {
-      if (fire) this.action(id)
-      return id < 8
-        ? 'Play ice chime'
-        : id === 8
-          ? 'Sip hot cocoa'
-          : id === 9
-            ? 'Ring the bell'
-            : this.g.mode === 'walk' && !this.g.explore.unlocked
-              ? 'The seven stars'
-              : this.lit
-                ? 'Replay the lights'
-                : 'Light the star'
+    for (const [id, x, y, z] of hostSpots(g)) {
+      aim.offer(V(x, y, z), {
+        range: 6.4, radius: 0.63, nearby: 2.3,
+        label: 'Talk to ' + games[id].host, use: () => speak(g, id),
+      })
     }
-    if (this.g.mode === 'walk' && !this.g.round) {
-      const d = this.g.explore.doorRay(ray, fire)
-      if (d) return d
-      const npc = personAt(this.g, ray)
-      if (npc) {
-        if (fire) speak(this.g, npc)
-        return 'Talk to ' + games[npc].host
-      }
-    }
+    visit.offerRides(aim)
+    g.kingdom.offerVisits(aim)
+    const chosen = aim.resolve(fire)
+    if (chosen) return chosen
     if (!fire || key || this.g.time - this.thrown < 0.43) return ''
     let d = ray.direction.y < -0.01 ? -ray.origin.y / ray.direction.y : Infinity
     let nearest = 'snow'
@@ -230,7 +238,7 @@ export class Actions {
         this.thrown = this.g.time
         b.life = 2.4
         const goal = ray.at(d, V())
-        b.p.copy(this.g.player.visible ? this.g.feet.eye : ray.origin).y -= 0.27
+        b.p.copy(g.player.view ? g.feet.eye : ray.origin).y -= 0.27
         const duration = clamp(b.p.distanceTo(goal) / 12, 0.23, 1.42)
         b.v.subVectors(goal, b.p).divideScalar(duration)
         b.v.y += 4.9 * duration

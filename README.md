@@ -24,9 +24,11 @@ While exploring, tap the star counter and choose **Winter treasures**. Scroll th
 | --- | --- | --- |
 | Move | Use the thumbstick | WASD or arrow keys |
 | Look around | Drag | Drag the mouse |
-| Interact | Tap an object | Aim and press E |
+| Interact | Tap an object or its action button | Click an object or press E for the displayed action |
 | Change camera | Tap View | V |
 | Zoom | Pinch | + or − |
+
+Walk up to an object to bring it within reach. In Follow, Orbit or Selfie, the action button still works when your character covers the object. At the bridge, **Ring the bell** rings it right away. **Play The midnight bells** starts the rhythm challenge. Ringing again during Santa’s flight lets you hear the bell while the flight continues.
 
 The HTML opens directly. Optional desktop launchers are `Play-Christmas-Kingdom.bat` on Windows, `Start.command` on macOS and `sh start.sh` on Linux. If your device blocks a launcher, open the HTML directly without changing any security settings.
 

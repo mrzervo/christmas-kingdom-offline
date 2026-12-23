@@ -352,7 +352,7 @@ export function here(g: Game): Task | undefined {
   if (Math.hypot(x, z - 1.6) < 4.6) return 'tree'
   return undefined
 }
-export function personAt(g: Game, ray: Ray): Task | undefined {
+export function hostSpots(g: Game) {
   const guide = g.santa.host
   const spots: [Task, number, number, number][] = [
     ['bakery', -3.65, 1.1, 13],
@@ -367,7 +367,10 @@ export function personAt(g: Game, ray: Ray): Task | undefined {
     const p = g.kingdom.pose.point(-1.36, 1.18, 0.36)
     spots.unshift([g.kingdom.id, p.x, p.y, p.z])
   }
-  for (const [id, x, y, z] of spots) {
+  return spots
+}
+export function personAt(g: Game, ray: Ray): Task | undefined {
+  for (const [id, x, y, z] of hostSpots(g)) {
     const point = V(x, y, z)
     if (ray.origin.distanceTo(point) < 6.4 && ray.distanceToPoint(point) < 0.63) return id
   }

@@ -415,7 +415,7 @@ export function buildWorld(game: Game) {
         0.63 + Math.exp(-d * 2.22) * 5 + (song?.pitch === i && song.beatIn < 0.46 ? 3.1 : 0)
       pool.material.opacity = 0.23 + 0.72 * Math.exp(-d * 1.6)
     })
-    const ring = t - a.bell
+    const ring = t - a.swingAt
     decor.gong.rotation.x = 0.48 * Math.sin(ring * 5) * Math.exp(-ring * 0.85)
     decor.clapper.rotation.z =
       game.round?.id === 'bridge' && !game.round.done

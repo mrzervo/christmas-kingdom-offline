@@ -389,6 +389,28 @@ main.goingHome .stage {
 .navigate .pill span {
   max-width: 64vw;
 }
+/* Leave the centre clear for taps on the village in portrait. The two
+   actions at a station (e.g. play the game and ring the bell) stay separate. */
+@media (orientation: portrait) and (max-width: 720px) {
+  .walking:has(.centerHint button) .navigate {
+    top: auto;
+    bottom: calc(var(--bottom) + 121px);
+    left: auto;
+    right: var(--pad);
+    translate: none;
+    max-width: calc(100vw - 151px);
+  }
+  .walking:has(.centerHint button) .navigate .pill {
+    min-width: 0;
+    padding-inline: 10px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (orientation: portrait) and (max-width: 350px) {
+  .walking:has(.centerHint button):has(.station-play) .navigate {
+    bottom: calc(var(--bottom) + 174px);
+  }
+}
 .miniQuest {
   border-radius: 21px;
   line-height: 1.5;

@@ -1,6 +1,7 @@
 import { closeGame } from './challenges.ts'
 import type { Game } from './game.ts'
-import { V, clamp, smooth, tau, ground, blocked } from './layout.ts'
+import { V, clamp, smooth, tau, ground } from './layout.ts'
+import type { WalkAim } from './aim.ts'
 import { type Ray, type PerspectiveCamera } from 'three'
 import { railAngle } from './santaTour.ts'
 import { cameraPose } from './tour.ts'
@@ -225,32 +226,19 @@ export class Excursions {
     } else land(landings[where])
     g.notify()
   }
-  actionAt(ray: Ray, fire: boolean, key: boolean) {
-    const g = this.g
+  offerRides(aim: WalkAim) {
     for (const id of ['train', 'sky', 'factory'] as BaseActivity[]) {
-      const item = spots[id],
-        d = ray.origin.distanceTo(item.at)
-      if (
-        d > 5.1 ||
-        blocked(ray.origin, item.at, id === 'train' ? 'station' : id === 'factory' ? 'workshop' : '')
-      )
-        continue
-      if (ray.distanceToPoint(item.at) < (id === 'train' ? 0.76 : 1.06) + (key ? 0.22 : 0)) {
-        if (fire) this.go(id)
-        return item.name
-      }
+      const item = spots[id]
+      aim.offer(item.at, {
+        range: 5.1, radius: id === 'train' ? 0.76 : 1.06, padding: 0.22, nearby: 3,
+        ignore: id === 'train' ? 'station' : id === 'factory' ? 'workshop' : '',
+        label: item.name, use: () => this.go(id),
+      })
     }
-    if (
-      fire &&
-      !key &&
-      g.feet.eye.length() > 19 &&
-      ray.distanceToPoint(trackPoint(this.train, railRadius, 1.37)) < 1.8 &&
-      ray.origin.distanceTo(trackPoint(this.train)) < 9
-    ) {
-      this.go('train')
-      return spots.train.name
-    }
-    return ''
+    if (!aim.key && aim.eye.length() > 19)
+      aim.offer(trackPoint(this.train, railRadius, 1.37), {
+        range: 9, radius: 1.8, bias: 1, label: spots.train.name, use: () => this.go('train'),
+      })
   }
   soundHorn() {
     if (this.g.time - this.toot < 0.67) return

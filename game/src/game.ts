@@ -331,7 +331,7 @@ export class Game {
       this.feet.move(dt, this)
       c.near = 0.035
       cameraPose(c, this.feet.eye, this.feet.yaw, this.feet.pitch, 1, aspect)
-      const hint = this.fx.pick(c, 0, 0)
+      const hint = this.fx.pick(c, 0, 0, false, true)
       if (this.hint !== hint) {
         this.hint = hint
         this.notify()
@@ -434,7 +434,7 @@ export class Game {
       !this.kingdom.overview &&
       !this.visit.pending
     ) {
-      const hint = this.fx.pick(c, 0, 0)
+      const hint = this.fx.pick(c, 0, 0, false, true)
       if (hint !== this.hint) {
         this.hint = hint
         this.notify()

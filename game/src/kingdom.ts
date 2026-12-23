@@ -1,6 +1,7 @@
 import type { Game } from './game.ts'
 import { extension, seconds } from './opening.ts'
-import { Euler, type Ray } from 'three'
+import { Euler } from 'three'
+import type { WalkAim } from './aim.ts'
 import { V, smooth, clamp, tau } from './layout.ts'
 import { say, type Speaker } from './dialogue.ts'
 
@@ -294,21 +295,16 @@ export class Kingdom {
     g.audio.cue('gust')
     g.notify()
   }
-  pick(ray: Ray, fire: boolean) {
-    if (ray.origin.length() < 28) return ''
+  offerVisits(aim: WalkAim) {
+    if (aim.eye.length() < 28) return
     for (const id of districts) {
       const p = site(id).point(id === 'sled' ? 1.7 : id === 'cable' ? -1.7 : 0, 1.7, 2)
-      if (
-        (id === 'sled' || id === 'cable') &&
-        ray.distanceToPoint(p) > ray.distanceToPoint(site(id).point(id === 'sled' ? -1.7 : 1.7, 1.7, 2))
-      )
-        continue
-      if (p.distanceTo(ray.origin) < 8 && ray.distanceToPoint(p) < 3.2) {
-        if (fire) this.g.visit.go(id)
-        return 'Visit ' + venues[id][1]
-      }
+      // A wide attraction entrance must yield to a specific nearby door.
+      aim.offer(p, {
+        range: 8, radius: 3.2, bias: 0.9, nearby: 5,
+        label: 'Visit ' + venues[id][1], use: () => this.g.visit.go(id),
+      })
     }
-    return ''
   }
   save() {
     if (this.selected) this.bookmark = { id: this.id, state: { ...this.state } }

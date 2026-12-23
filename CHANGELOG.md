@@ -1,5 +1,10 @@
 # Release notes
 
+## Camera and interaction fix · 23 December 2026
+
+- The traveller’s position now determines reach in every walking view. Tap a visible object or use the labelled action and E. Specific doors and smaller targets take priority over broad entrance areas.
+- The bridge bell can ring again during the flyover. The challenge button leaves the bell clear in portrait mode.
+
 ## Winter Treasures fix · 23 December 2026
 
 - Restored the scrollable treasure list. Players can expand all eight clues, follow outdoor directions and return to the village. Existing progress still works.

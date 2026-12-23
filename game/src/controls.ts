@@ -185,6 +185,7 @@ export function bindInput(target: HTMLCanvasElement, g: Game, c: PerspectiveCame
           locked ? 0 : (2 * (e.clientX - r.left)) / r.width - 1,
           locked ? 0 : 1 - (2 * (e.clientY - r.top)) / r.height,
           true,
+          locked && !!g.hint,
         )
       }
       drag = undefined

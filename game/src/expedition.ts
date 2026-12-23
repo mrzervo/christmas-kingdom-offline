@@ -8,6 +8,7 @@ import { type Landmark, doors, doorstep, stations, routes, findTrail, rewards } 
 import { travellers } from './neighbours.ts'
 import { curios, gems, puzzle, tableGames, TableGame, bob } from './treasures.ts'
 import { patrol } from './social.ts'
+import { WalkAim } from './aim.ts'
 const dist = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z)
 const key = 'christmas-kingdom.stars.v1'
 export type ObjectKey =
@@ -408,24 +409,25 @@ export class Expedition {
       this.reroute()
   }
   doorRay(ray: Ray, fire: boolean) {
-    if (this.g.mode !== 'walk' || this.g.visit.active || this.framing) return ''
+    const aim = new WalkAim(this.g, ray, false)
+    this.offerDoors(aim)
+    return aim.resolve(fire)
+  }
+  offerDoors(aim: WalkAim) {
+    if (this.g.mode !== 'walk' || this.g.visit.active || this.framing) return
     for (const l of gems) {
       const i = l.egg!
-      if (
-        !this.stamps.has(i) &&
-        dist(l.p, this.g.feet.eye) < 3.4 &&
-        ray.distanceToPoint(l.p.clone().setY(l.p.y + bob(this.g.time, i))) < 0.52
-      ) {
-        if (fire) this.use(l)
-        return 'Collect ' + l.title
-      }
+      if (this.stamps.has(i) || dist(l.p, aim.eye) >= 3.4) continue
+      aim.offer(l.p.clone().setY(l.p.y + bob(this.g.time, i)), {
+        range: 3.55, radius: 0.52, nearby: 2.2, label: 'Collect ' + l.title, use: () => this.use(l),
+      })
     }
-    const l = doors().find(
-      (d) => dist(d.p, this.g.feet.eye) < 3.45 && ray.distanceToPoint(d.p.clone().setY(1.14)) < 0.88,
-    )
-    if (!l) return ''
-    if (fire) this.enter(l)
-    return 'Enter ' + l.title
+    for (const d of doors()) {
+      if (dist(d.p, aim.eye) >= 3.45) continue
+      aim.offer(d.p.clone().setY(1.14), {
+        range: 3.6, radius: 0.88, nearby: 2.55, label: 'Enter ' + d.title, use: () => this.enter(d),
+      })
+    }
   }
   enter(l: Landmark) {
     const g = this.g
