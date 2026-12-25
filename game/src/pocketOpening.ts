@@ -151,7 +151,7 @@ export function christmasEve(c: C, w: number, h: number, g: Game, art: Art, glob
     c.fill()
   }
   c.globalAlpha = 1
-  flurry(g, 980, (x, y, z, r) => {
+  flurry(g, 1500, (x, y, z, r) => {
     const near = sin(yaw) * x + cos(yaw) * z
     const k = D / (120 - near * 0.27)
     const px = (cos(yaw) * x - sin(yaw) * z) * k,

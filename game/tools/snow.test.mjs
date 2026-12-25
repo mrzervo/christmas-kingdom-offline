@@ -53,9 +53,11 @@ test('Snow has physical depth, respects the roofline, stays behind when the visi
   assert.deepEqual(cloud(),pts)
   g.time=21.4
   assert.ok(cloud().length>50)
-  g.time=24.1
+  g.time=27
+  assert.ok(cloud().length>400)
+  g.time=29.6
   assert.ok(cloud().length<pts.length)
-  g.time=25.01
+  g.time=30.01
   assert.equal(cloud().length,0)
 })
 test('Intensity and particle budget scale with motion and device quality',()=>{
@@ -71,7 +73,7 @@ test('Intensity and particle budget scale with motion and device quality',()=>{
   }
   const strong=run(1,false), light=run(.38,false), saver=run(1,true)
   assert.ok(strong.count>light.count && strong.end>light.end && light.end>7)
-  assert.ok(strong.count>saver.count && saver.count<=1100)
+  assert.ok(strong.count>saver.count && saver.count<=1450)
 })
 test('One depth-tested point buffer for the globe and village, no DOM snow layer',()=>{
   const g=world('globe'), root=new Group(), draw=snowInGlass(root,g)
@@ -91,7 +93,10 @@ test('One depth-tested point buffer for the globe and village, no DOM snow layer
   draw()
   assert.ok(flakes.visible && flakes.geometry.drawRange.count>400)
   assert.equal(buf,flakes.geometry.attributes.position)
-  g.time+=10
+  g.time+=11
+  draw()
+  assert.ok(flakes.visible)
+  g.time+=3
   draw()
   assert.ok(!flakes.visible)
   for(const name of ['KingdomUI.tsx','kingdom.css']){
@@ -124,4 +129,59 @@ test('Repeated shakes do not change any full-tour camera sample, fade, finale or
     assert.equal(a.reading,b.reading)
   }
   assert.ok(shakes>14 && a.reading && b.fx.lit)
+})
+
+test('A firm shake sustains one cloud for fifteen seconds, then returns to ordinary snowfall',()=>{
+  const g=world()
+  g.quality=1
+  const snow=g.kingdom.snowfall
+  function sampleCloud(time,illustrated=false){
+    g.time=time
+    let n=0,area=0
+    snow.draw(g,(x,y,z,r)=>{
+      assert.ok(y>snowFloor(x,z) && Number.isFinite(r) && r>0)
+      n++
+      area+=r*r
+    },illustrated)
+    return {n,area}
+  }
+  assert.equal(sampleCloud(2).n,0)
+  g.kingdom.shake()
+  assert.equal(snow.until,17)
+  assert.ok(sampleCloud(4).n>2400)
+  assert.ok(sampleCloud(13).n>1500)
+  assert.ok(sampleCloud(13,true).n>310)
+  const mid=sampleCloud(14), end=sampleCloud(16)
+  assert.ok(end.area>0 && end.area<mid.area/4)
+  assert.equal(sampleCloud(17).n,0)
+  assert.equal(snow.intensity(17),0)
+  assert.equal(sampleCloud(18,true).n,0)
+})
+test('An additional shake extends the flurry without allocating more point buffers',()=>{
+  const g=world()
+  const root=new Group(),draw=snowInGlass(root,g)
+  const points=root.children[0], buffer=points.geometry.attributes.position
+  for(const [quality,max] of [[0,1450],[1,3800],[2,5600]]){
+    g.quality=quality
+    for(let j=0;j<8;j++){
+      g.time+=1.6
+      g.kingdom.shake()
+      g.time+=.7
+      draw()
+      assert.ok(points.visible && points.geometry.drawRange.count<=max)
+      assert.equal(buffer,points.geometry.attributes.position)
+      assert.equal(root.children.length,1)
+    }
+  }
+  g.reduced=true
+  draw()
+  assert.equal(points.visible,false)
+  g.reduced=false
+  g.visit.active='factory'
+  draw()
+  assert.equal(points.visible,false)
+  g.visit.active=''
+  g.time=g.kingdom.snowfall.until
+  draw()
+  assert.equal(points.visible,false)
 })

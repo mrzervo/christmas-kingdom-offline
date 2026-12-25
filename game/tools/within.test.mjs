@@ -40,6 +40,10 @@ test('globe shake and pinch change the model, the flurry is spherical and settle
   run(11)
   count = 0
   flurry(g, 1200, check)
+  assert.ok(count > 300)
+  run(3.3)
+  count = 0
+  flurry(g, 1200, check)
   assert.equal(count, 0)
   g.glass.reset()
   run(0.1)

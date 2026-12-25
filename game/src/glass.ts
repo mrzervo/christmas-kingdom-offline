@@ -1,5 +1,5 @@
 import { lamps as snowLamps } from './layout.ts'
-import { snowLimit } from './snowfall.ts'
+import { snowDuration, snowLimit } from './snowfall.ts'
 import * as T from 'three'
 import { V, clamp, seed, tau, smooth } from './layout.ts'
 import type { Game } from './game.ts'
@@ -105,7 +105,7 @@ export class Glass {
 }
 const center = V(0, 16, 0),
   rng = seed(12389)
-const snow = Array.from({ length: 1850 }, () => [rng(), rng(), rng(), rng(), rng()])
+const snow = Array.from({ length: 3200 }, () => [rng(), rng(), rng(), rng(), rng()])
 // Launch a finite cloud from the snow bed, swirl, drift down and settle.
 // Radial bound is computed from the glass sphere at each flake's elevation.
 export function flurry(
@@ -114,13 +114,14 @@ export function flurry(
   emit: (x: number, y: number, z: number, size: number) => void,
 ) {
   const age = g.time - g.kingdom.stormAt
-  if (g.mode !== 'globe' || g.reduced || age < 0 || age > 11.6) return
   const strength = g.kingdom.snowfall.power
-  const max = Math.min(snow.length, count) * (g.low || g.quality === 0 ? .48 : 1) * (.36 + .64 * strength)
+  const duration = snowDuration(strength)
+  if (g.mode !== 'globe' || g.reduced || age < 0 || age >= duration) return
+  const max = Math.min(snow.length, count) * (g.low || g.quality === 0 ? .38 : 1) * (.36 + .64 * strength)
   for (let i = 0; i < max; i++) {
     const [u, v, w, b, d] = snow[i]
     const t = age - d * 0.39
-    const life = (5.8 + w * 5.32) * (.73 + .27 * strength)
+    const life = (duration - d * .39) * (.61 + .39 * w)
     if (t < 0 || t >= life) continue
     const lift = 1 - (1 - clamp(t / (0.52 + u * 1.11))) ** 3
     const drop = clamp((t - 1.05) / (life - 1.05))

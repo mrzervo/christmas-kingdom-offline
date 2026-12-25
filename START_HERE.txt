@@ -12,7 +12,7 @@ Use the thumbstick or WASD to move. Drag to look around, then tap an object
 or press E to interact. Use the map to travel. Open Settings to change the
 theme song, language or motion preferences.
 
-Shake outdoors to stir the snow. A stronger shake lasts about ten seconds.
+Shake outdoors to stir the snow. A stronger shake lasts about fifteen seconds.
 Tap Enable shake if shown and allow motion. To use the buttons, choose Shake
 on the globe or Map > Shake snow in the village. Reduced motion turns this off.
 

@@ -1,5 +1,9 @@
 # Release notes
 
+## Heavier snowfall · 25 December 2026
+
+A firm shake now stirs about 15 seconds of denser snow. Flakes drift in from above as the first ones settle. Gentle shakes still give a lighter, shorter flurry. Normal snowfall and the Grand Tree finale are unchanged.
+
 ## Shake for snow · 25 December 2026
 
 A light shake lifts snow around you. A firmer shake stirs a denser flurry that lasts about ten seconds. Choose **Enable shake** if your phone asks for motion access. The setting is under **Sound & motion**. **Map → Shake snow** works without sensors while exploring.

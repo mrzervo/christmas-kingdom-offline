@@ -28,7 +28,7 @@ After the countdown, light travels up the tree to the star. Santa and his reinde
 
 ### Shake for snow
 
-Shake your phone on the globe, during Santa’s tour or as you explore outside. A light shake lifts a few flakes. A stronger shake brings around ten seconds of snow. On phones that require permission, tap **Enable shake** and allow motion. You can switch it off in **Sound & motion**. Reduced motion disables shake effects.
+Shake your phone on the globe, during Santa’s tour or as you explore outside. A light shake lifts a few flakes. A stronger shake brings about fifteen seconds of heavier snow. On phones that require permission, tap **Enable shake** and allow motion. You can switch it off in **Sound & motion**. Reduced motion disables shake effects.
 
 If the browser blocks motion in a local file, use **Shake** on the globe or **Map → Shake snow** in the village. Sensor readings stay on the device. The animation clears for the Grand Tree ending.
 
