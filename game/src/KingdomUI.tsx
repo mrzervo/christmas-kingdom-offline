@@ -1,5 +1,5 @@
 import { still } from './reel.ts'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -234,40 +234,11 @@ export function Effects({ g }: { g: Game }) {
   const k = g.kingdom,
     s = k.state,
     id = k.id
-  useEffect(() => {
-    let previous: number[] | null = null
-    const motion = (e: DeviceMotionEvent) => {
-      if (!k.motion || g.paused || g.panel || g.reduced || g.reading) return
-      const a = e.acceleration ?? e.accelerationIncludingGravity
-      if (!a) return
-      const values = [a.x || 0, a.y || 0, a.z || 0]
-      const change = e.acceleration ? values : values.map((v, i) => v - (previous?.[i] ?? v))
-      previous = values
-      if (Math.hypot(...change) > 17 && g.time - k.stormAt > 3.8) k.shake()
-    }
-    window.addEventListener('devicemotion', motion)
-    return () => window.removeEventListener('devicemotion', motion)
-  }, [g])
   return (
     <>
       {g.mode === 'tour' && k.sparkAt >= 0 && !g.panel && (
         <div className="sparkWin" key={k.lastSpark} aria-live="polite">
           <span>✦</span> {k.lastSpark} <small>{k.fragments.size} / 7</small>
-        </div>
-      )}
-      {k.stormAt >= 0 && g.mode !== 'globe' && !g.reduced && (
-        <div className="flurry" key={k.stormAt}>
-          {Array.from({ length: 62 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: ((i * 41) % 101) + '%',
-                top: ((i * 59) % 101) + '%',
-                animationDelay: ((i * 13) % 17) * 0.06 + 's',
-                width: 2 + (i % 6) + 'px',
-              }}
-            />
-          ))}
         </div>
       )}
       {k.selected && !k.overview && id === 'dome' && (
@@ -305,29 +276,4 @@ export function Effects({ g }: { g: Game }) {
     </>
   )
 }
-export function MotionSwitch({ g }: { g: Game }) {
-  const [error, set] = useState(false)
-  if (typeof DeviceMotionEvent === 'undefined') return null
-  async function enable() {
-    const device = DeviceMotionEvent as typeof DeviceMotionEvent & {
-      requestPermission?: () => Promise<string>
-    }
-    try {
-      if (!g.kingdom.motion && device.requestPermission && (await device.requestPermission()) !== 'granted') {
-        set(true)
-        return
-      }
-      g.kingdom.motion = !g.kingdom.motion
-      g.notify()
-      set(false)
-    } catch {
-      set(true)
-    }
-  }
-  return (
-    <label className="switch">
-      <input type="checkbox" checked={g.kingdom.motion} onChange={enable} />
-      Shake phone to stir snow{error && ' · Use Shake snow in the map'}
-    </label>
-  )
-}
+export { MotionSwitch } from './SnowControl.tsx'

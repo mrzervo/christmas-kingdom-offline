@@ -1,3 +1,5 @@
+import { lamps as snowLamps } from './layout.ts'
+import { snowLimit } from './snowfall.ts'
 import * as T from 'three'
 import { V, clamp, seed, tau, smooth } from './layout.ts'
 import type { Game } from './game.ts'
@@ -112,17 +114,18 @@ export function flurry(
   emit: (x: number, y: number, z: number, size: number) => void,
 ) {
   const age = g.time - g.kingdom.stormAt
-  if (g.mode !== 'globe' || age < 0 || age > 10.4) return
-  const max = g.low || g.reduced ? count * 0.48 : count
+  if (g.mode !== 'globe' || g.reduced || age < 0 || age > 11.6) return
+  const strength = g.kingdom.snowfall.power
+  const max = Math.min(snow.length, count) * (g.low || g.quality === 0 ? .48 : 1) * (.36 + .64 * strength)
   for (let i = 0; i < max; i++) {
     const [u, v, w, b, d] = snow[i]
     const t = age - d * 0.39
-    const life = 4.6 + w * 5.24
+    const life = (5.8 + w * 5.32) * (.73 + .27 * strength)
     if (t < 0 || t >= life) continue
     const lift = 1 - (1 - clamp(t / (0.52 + u * 1.11))) ** 3
     const drop = clamp((t - 1.05) / (life - 1.05))
-    const y = 0.24 + (g.reduced ? 28 : 62) * (0.12 + 0.88 * b) * lift * (1 - drop ** 1.2)
-    const a = tau * v + (g.reduced ? 0.18 : 1) * (3.5 * lift + u * t * 0.96 + 0.25 * Math.sin(t * 3 + b))
+    const y = 0.24 + (24 + 38 * strength) * (0.12 + 0.88 * b) * lift * (1 - drop ** 1.2)
+    const a = tau * v + (.36 + strength * .64) * (3.5 * lift + u * t * 0.96 + 0.25 * Math.sin(t * 3 + b))
     const r =
       Math.sqrt(Math.max(0, 54 ** 2 - (y - 16) ** 2)) *
       Math.sqrt(u) *
@@ -132,22 +135,43 @@ export function flurry(
 }
 export function snowInGlass(root: T.Group, g: Game) {
   const geom = new T.BufferGeometry()
-  const pos = new T.BufferAttribute(new Float32Array(snow.length * 3), 3).setUsage(T.DynamicDrawUsage)
-  const radius = new T.BufferAttribute(new Float32Array(snow.length), 1).setUsage(T.DynamicDrawUsage)
+  const pos = new T.BufferAttribute(new Float32Array(snowLimit * 3), 3).setUsage(T.DynamicDrawUsage)
+  const radius = new T.BufferAttribute(new Float32Array(snowLimit), 1).setUsage(T.DynamicDrawUsage)
   geom.setAttribute('position', pos)
   geom.setAttribute('radius', radius)
+  geom.setDrawRange(0, 0)
   const mat = new T.ShaderMaterial({
     transparent: true,
+    depthTest: true,
     depthWrite: false,
     toneMapped: false,
-    uniforms: { height: { value: 750 } },
-    vertexShader: `uniform float height; attribute float radius;
-  void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-  gl_PointSize=clamp(height*projectionMatrix[1][1]*radius/gl_Position.w,1.,17.);}`,
-    fragmentShader: `void main(){float d=length(gl_PointCoord-.5);
-  gl_FragColor=vec4(.91,.98,1.,.94*(1.-smoothstep(.15,.48,d)));}`,
+    uniforms: {
+      height: { value: 750 },
+      street: { value: 0 },
+      lamps: { value: snowLamps.map(([x,z])=>new T.Vector2(x,z)) }
+    },
+    vertexShader: `uniform float height,street; uniform vec2 lamps[10];
+    attribute float radius; varying vec4 shade;
+    void main(){
+      vec4 eye=modelViewMatrix*vec4(position,1.);
+      gl_Position=projectionMatrix*eye;
+      float px=height*projectionMatrix[1][1]*radius/max(.05,-eye.z);
+      gl_PointSize=clamp(px,1.,mix(17.,11.,street));
+      float light=0.;
+      for(int i=0;i<10;i++){
+        vec3 delta=position-vec3(lamps[i].x,2.5,lamps[i].y);
+        light+=1./(1.+dot(delta,delta));
+      }
+      vec3 color=mix(vec3(.84,.93,1.),vec3(1.,.78,.42),clamp(1.66*light,0.,1.));
+      shade=vec4(mix(vec3(.91,.98,1.),color,street),
+        .94*mix(1.,smoothstep(.38,1.45,-eye.z)*smoothstep(.16,1.6,px),street));
+    }`,
+    fragmentShader: `varying vec4 shade;
+    void main(){float d=length(gl_PointCoord-.5);
+      gl_FragColor=vec4(shade.rgb,shade.a*(1.-smoothstep(.15,.49,d)));}`,
   })
   const flakes = new T.Points(geom, mat)
+  flakes.name = 'Snow in the kingdom'
   flakes.frustumCulled = false
   flakes.renderOrder = 10
   root.add(flakes)
@@ -157,10 +181,13 @@ export function snowInGlass(root: T.Group, g: Game) {
   }
   return () => {
     let n = 0
-    flurry(g, snow.length, (x, y, z, s) => {
+    const emit = (x:number, y:number, z:number, s:number) => {
       pos.setXYZ(n, x, y, z)
       radius.setX(n++, s)
-    })
+    }
+    mat.uniforms.street.value = g.mode === 'globe' ? 0 : 1
+    if (g.mode === 'globe') flurry(g, snow.length, emit)
+    else g.kingdom.snowfall.draw(g, emit)
     flakes.visible = n > 0
     if (!n) return
     geom.setDrawRange(0, n)

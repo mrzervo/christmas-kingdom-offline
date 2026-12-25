@@ -1,5 +1,11 @@
 # Release notes
 
+## Shake for snow · 25 December 2026
+
+A light shake lifts snow around you. A firmer shake stirs a denser flurry that lasts about ten seconds. Choose **Enable shake** if your phone asks for motion access. The setting is under **Sound & motion**. **Map → Shake snow** works without sensors while exploring.
+
+Snow moves through the scene and catches lamplight. The effect pauses indoors and leaves the tree lighting, sleigh flight, fireworks and letter reveal clear. The original route and camera timing are unchanged.
+
 ## The original Grand Tree finale · 24 December 2026
 
 - Count down with Santa and watch the lights climb the tree. The star glows, the reindeer cross from right to left once, and coloured fireworks spell out “Merry Christmas” in gold.

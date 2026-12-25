@@ -253,44 +253,6 @@
   bottom: calc(max(var(--bottom), 3.2%) + 151px);
 }
 .skyDrawing,
-.flurry {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-}
-.skyDrawing {
-  filter: drop-shadow(0 0 7px #ffc14b);
-}
-.flurry i {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: white;
-  opacity: 0;
-  animation: swirl 3.45s cubic-bezier(0.2, 0.4, 0.42, 1) both;
-  box-shadow: 0 0 5px #fff;
-}
-@keyframes swirl {
-  0% {
-    opacity: 0;
-    transform: translate(-25vw, 20vh);
-  }
-  27% {
-    opacity: 0.98;
-    transform: translate(12vw, -13vh);
-  }
-  55% {
-    opacity: 0.88;
-    transform: translate(19vw, -23vh);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-7vw, 19vh);
-  }
-}
 @media (min-width: 760px) {
   .atlas .atlasBody {
     display: grid;
@@ -515,5 +477,41 @@
   .sparkWin {
     font-size: 1.12rem;
     bottom: calc(var(--bottom) + 80px);
+  }
+}
+
+.snowPermission {
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 24px;
+  color: #fff8e7;
+  font-size: .82rem;
+  background: #102039db;
+  border: 1px solid #fae7c34a;
+  touch-action: manipulation;
+}
+.snowPermission svg { width: 17px; height: 17px; color: #ffe1a2 }
+.home .hud .snowPermission {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+@media (max-width: 369px) {
+  .home .hud .snowPermission { padding: 0 7px; font-size: .74rem }
+  .home .hud .snowPermission svg { display: none }
+}
+
+.home .glassShelf:has(.snowPermission) .glassTip { visibility: hidden }
+@media (orientation: landscape) {
+  .home .hud .snowPermission {
+    top: 0;
+    bottom: auto;
+    right: calc(100% + 8px);
+    left: auto;
+    transform: none;
+    min-height: 40px;
   }
 }

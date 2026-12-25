@@ -3,7 +3,7 @@ Symphony of Lights
 
 1. Extract the ZIP. Keep this folder on your device.
 2. Open Christmas_Kingdom_Offline.html in a full browser.
-3. Choose Tour with Santa and let the ride begin.
+3. Choose A Walk with Santa, Full tour with Santa or Explore on foot.
 
 Tap the screen to bring controls back. Take over lets you step off the ride at
 any moment. Resume tour brings you back. View greeting opens the holiday letter.
@@ -11,6 +11,10 @@ any moment. Resume tour brings you back. View greeting opens the holiday letter.
 Use the thumbstick or WASD to move. Drag to look around, then tap an object
 or press E to interact. Use the map to travel. Open Settings to change the
 theme song, language or motion preferences.
+
+Shake outdoors to stir the snow. A stronger shake lasts about ten seconds.
+Tap Enable shake if shown and allow motion. To use the buttons, choose Shake
+on the globe or Map > Shake snow in the village. Reduced motion turns this off.
 
 If your phone opens a file preview, try opening the HTML in a browser.
 Some phones restrict local scripts. Use a desktop browser if this happens.

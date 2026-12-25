@@ -1,3 +1,4 @@
+import { outdoors } from './snowfall.ts'
 import { loadGallery, loadImage } from './gallery.ts'
 import { featured, printPhoto, type Photo } from './memories.ts'
 import { patrol } from './social.ts'
@@ -578,6 +579,17 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
         })
     }
     paperFinale(c, g, decoded, project, q, cam.aspect)
+    // Add only visible world points to the existing depth-sorted scenery.
+    g.kingdom.snowfall.draw(g, (x,y,z,r) => {
+      const p = project(x,y,z)
+      if (!p || p.z < .55 || p.x < 0 || p.x > w || p.y < 0 || p.y > h) return
+      q.push({z:p.z,draw:()=>{
+        const alpha = c.globalAlpha
+        c.globalAlpha = .88 * clamp(p.k*r) * clamp(p.z - .55)
+        dot(c,p.x,p.y,clamp(p.k*r,.45,4.8),'#edf6ff')
+        c.globalAlpha = alpha
+      }})
+    }, true)
     q.sort((a, b) => b.z - a.z)
     for (const it of q) it.draw()
     for (const v of fx.bits)
@@ -614,7 +626,7 @@ export function paintedWorld(canvas: HTMLCanvasElement, g: Game, image: HTMLImag
       }
     }
     c.fillStyle = '#fff'
-    for (let j = 0; j < (g.low ? 610 : 1260); j++) {
+    if (outdoors(g)) for (let j = 0; j < (g.low ? 610 : 1260); j++) {
       const [x, y, z, r] = snow[j],
         p = project(x + Math.sin(t * 0.7 + y) * 0.82 + g.wind, (y + 180000 - t * (0.54 + r * 0.96)) % 18, z)
       if (p && p.x > 0 && p.x < w && p.y > 0 && p.y < h) {

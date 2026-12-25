@@ -18,13 +18,21 @@ After the countdown, light travels up the tree to the star. Santa and his reinde
 
 1. Use **Code → Download ZIP** on this page. On mobile, try the desktop version of GitHub if the Code menu is hidden.
 2. Extract the entire ZIP. Keep the three `village-*.js` artwork files next to the HTML. Open **Christmas_Kingdom_Offline.html** in a browser with JavaScript enabled. You can disconnect before opening it for the first time.
-3. Select **Tour with Santa** for the automatic journey. Choose **Take over** whenever you want to play, then **Resume tour** to rejoin Santa. A tap brings hidden controls back.
+3. Select **A Walk with Santa** for the short greeting, **Full tour with Santa** for the complete journey or **Explore on foot** to roam freely. Choose **Take over** whenever you want to play, then **Resume tour** to rejoin Santa. A tap brings hidden controls back.
 
 **Little Worlds — A Winter Night** starts when the snow globe is ready. Tap the music prompt if your browser asks for a gesture. Santa’s tour and walking mode start with **Carol of the Bells** by default.
 
 **Craft your own Christmas letter** opens North Pole Post in a new tab. You can also start a letter after opening a greeting or finishing the tour. Only the online letter creator needs internet access. Your game stays open.
 
 **View greeting** opens the letter right away. **Map** lets you choose a destination. In Settings, change the language, music, volume and motion preferences.
+
+### Shake for snow
+
+Shake your phone on the globe, during Santa’s tour or as you explore outside. A light shake lifts a few flakes. A stronger shake brings around ten seconds of snow. On phones that require permission, tap **Enable shake** and allow motion. You can switch it off in **Sound & motion**. Reduced motion disables shake effects.
+
+If the browser blocks motion in a local file, use **Shake** on the globe or **Map → Shake snow** in the village. Sensor readings stay on the device. The animation clears for the Grand Tree ending.
+
+### Winter treasures
 
 While exploring, tap the star counter and choose **Winter treasures**. Scroll through the eight clues and tap one to expand it. For an outdoor treasure, choose **Guide me there**. Find all eight to unlock the Aurora scarf in **Outfit**.
 

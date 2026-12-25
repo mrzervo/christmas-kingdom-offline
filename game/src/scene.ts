@@ -1,3 +1,4 @@
+import { outdoors, protectedScene } from './snowfall.ts'
 import { postalScene } from './postalScene.ts'
 import { newScenery } from './roamingArt.ts'
 import { handwork } from './handArt.ts'
@@ -297,11 +298,11 @@ export function buildWorld(game: Game) {
     directPlay(c)
     cull(c, q)
     u.inside.value = game.visit.outside ? 0 : game.entry
-    snow.visible =
-      game.visit.active !== 'factory' &&
-      !(game.kingdom.selected && ['belt', 'cottage', 'post', 'bakery'].includes(game.kingdom.id))
+    snow.visible = outdoors(game)
     u.wind.value = game.wind
     u.storm.value = game.reduced ? 0 : game.kingdom.storm
+    u.flurryWind.value = game.reduced || protectedScene(game) || !snow.visible
+      ? 0 : game.kingdom.snowfall.intensity(t)
     u.hue.value = game.kingdom.aurora
     u.energy.value = game.energy
     u.treble.value = game.treble

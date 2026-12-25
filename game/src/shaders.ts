@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { V, seed, lamps } from './layout.ts'
+import { V, seed, lamps, places } from './layout.ts'
 export function uniforms() {
   return {
     clock: { value: 0 },
@@ -13,6 +13,8 @@ export function uniforms() {
     rise: { value: -10 },
     gust: { value: 0 },
     storm: { value: 0 },
+    flurryWind: { value: 0 },
+    eaves: { value: places.map(({x,z,kind}) => new T.Vector4(x,z,kind==='tower'?2.35:3.27,kind==='tower'?15:6)) },
     hue: { value: 0 },
     lanternPos: { value: V(-1.2, 2, 22) },
     burst: { value: new T.Color(0) },
@@ -178,11 +180,23 @@ export function flakes(u: Uniforms, n = 4200) {
       vertexShader:
         header +
         `varying vec3 tint;varying vec2 v;uniform vec2 lamps[10];
+ uniform float flurryWind;
+ uniform vec4 eaves[${places.length}];
  void main(){v=uv-.5;vec3 p=instanceMatrix[3].xyz;float s=hash(p.xy);p.y=mod(p.y-clock*(.54+s*.89),26.);
  p.x+=sin(p.z*1.7+clock*.7)*.47+wind*(p.y*.066+.33)+gust*1.4;
  p.z+=sin(p.x*.25+clock*.54)*.36;
- float swirl=storm*(.22+.06*sin(p.y));p.xz=mat2(cos(swirl),sin(swirl),-sin(swirl),cos(swirl))*p.xz;p.y+=storm*(3.+2.*sin(p.x+clock*3.));
-vec4 eye=viewMatrix*vec4(p,1);float scale=(1.+storm*1.72)*(.018+s*.057)*(1.+(1.-inside)*1.26);
+ float swirl=flurryWind*(.065+.022*sin(p.y+clock*.55));
+ p.xz=mat2(cos(swirl),sin(swirl),-sin(swirl),cos(swirl))*p.xz;
+ p.y+=flurryWind*(1.1+.65*sin(p.x+clock*1.3));
+ vec4 eye=viewMatrix*vec4(p,1);
+ float scale=(1.+flurryWind*.9)*(.018+s*.057)*(1.+(1.-inside)*1.26);
+ if(flurryWind>0. && p.y<15.){
+   for(int i=0;i<${places.length};i++){
+     vec2 delta=abs(p.xz-eaves[i].xy);
+     if(max(delta.x,delta.y)<eaves[i].z && p.y<eaves[i].w) scale=0.;
+   }
+ }
+ scale*=mix(1.,smoothstep(.45,1.5,-eye.z),flurryWind);
  eye.xy+=position.xy*scale;eye.x+=position.y*gust*.045;
  float lit=0.;for(int i=0;i<10;i++){vec3 d=p-vec3(lamps[i].x,2.5,lamps[i].y);lit+=1./(1.+dot(d,d));}
  tint=mix(vec3(.45,.66,.93),vec3(2.,1.05,.26),min(1.,lit*1.9));

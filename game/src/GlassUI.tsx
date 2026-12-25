@@ -1,3 +1,4 @@
+import { MotionSwitch } from './SnowControl.tsx'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import {
   Minus,
@@ -228,6 +229,7 @@ export function GlassBar({ g, waiting }: { g: Game; waiting: boolean }) {
   return (
     <>
       <div className="glassShelf">
+        <MotionSwitch g={g} compact/>
         {waiting ? (
           <button className="winterListen globeSpeaker" onClick={() => g.sound()}>
             <span aria-hidden="true">♫</span>Tap to bring the magic to life

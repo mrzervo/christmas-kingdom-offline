@@ -1,3 +1,5 @@
+import { Snowfall, outdoors, protectedScene } from './snowfall.ts'
+import { autoMotion } from './snowMotion.ts'
 import type { Game } from './game.ts'
 import { extension, seconds } from './opening.ts'
 import { Euler } from 'three'
@@ -134,7 +136,8 @@ export class Kingdom {
   bookmark?: { id: Place; state: ReturnType<typeof blank> }
   visited = new Set<Place>()
   stormAt = -100
-  motion = false
+  readonly snowfall = new Snowfall()
+  motion = autoMotion()
   overview = false
   azimuth = 0
   elevation = 0
@@ -200,6 +203,7 @@ export class Kingdom {
     this.visited.clear()
     this.g.audio.layers = 0
     this.stormAt = -100
+    this.snowfall.reset()
     this.crystal = false
     if (full) {
       this.stamp = 0
@@ -217,7 +221,9 @@ export class Kingdom {
     return journey[this.cursor]
   }
   get storm() {
-    return smooth(1 - (this.g.time - this.stormAt) / 5)
+    if (protectedScene(this.g) || !outdoors(this.g) || this.g.reduced) return 0
+    // The original five-second tree and aurora response is independent of snowfall.
+    return smooth(1 - (this.g.time - this.stormAt) / 5) * this.snowfall.power
   }
   get selected() {
     return this.g.visit.active === 'outing'
@@ -280,14 +286,16 @@ export class Kingdom {
     this.g.audio.cue('trot')
     this.g.notify()
   }
-  shake() {
+  shake(strength = 1, origin = this.g.feet.eye) {
     const g = this.g
-    if (g.time - this.stormAt < 1) return
+    if (g.reduced || protectedScene(g) || !outdoors(g) || g.round) return
+    if (g.time - this.stormAt < 1) {
+      if (strength > this.snowfall.power) this.snowfall.stir(g.time, strength, origin)
+      return
+    }
+    this.snowfall.stir(g.time, strength, origin)
     this.stormAt = g.time
-    g.fx.gust = g.time
-    g.audio.cue('gust')
-    for (let i = 0; i < 6; i++)
-      g.fx.burst(g.feet.eye.clone().add(V(Math.sin(i) * 2, 1.1, Math.cos(i) * 2)), 30, 3, 0, 1.6)
+    if (!g.muted) g.audio.cue('gust')
     g.notify()
   }
   zoom() {

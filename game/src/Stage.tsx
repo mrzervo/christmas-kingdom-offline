@@ -1,3 +1,4 @@
+import { bindSnowMotion } from './snowMotion.ts'
 import React, { useEffect, useState, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Preload } from '@react-three/drei'
@@ -255,6 +256,8 @@ class Safe extends React.Component<
   }
 }
 export default function Stage({ g, c }: Props) {
+  // All rendered visits share one subscription, including shortened rides.
+  useEffect(() => bindSnowMotion(g, c), [g, c, g.kingdom.motion, g.reduced])
   const backdrop = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = backdrop.current!,
